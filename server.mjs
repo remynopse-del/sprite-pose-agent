@@ -264,7 +264,7 @@ const server = http.createServer(async (req, res) => {
       const payload = JSON.parse((await readBody(req)).toString("utf8"));
       return json(res, 200, { image: await generate(payload) });
     }
-    const requested = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
+    const requested = url.pathname === "/" ? (process.env.RENDER ? "studio.html" : "index.html") : decodeURIComponent(url.pathname.slice(1));
     const path = normalize(join(ROOT, requested));
     if (!path.startsWith(ROOT)) return json(res, 403, { error: "Forbidden" });
     const file = await readFile(path);
