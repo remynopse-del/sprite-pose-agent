@@ -47,7 +47,7 @@
         0
       ],
       "image": [
-        "46",
+        "71",
         0
       ]
     },
@@ -91,12 +91,12 @@
         0
       ],
       "positive": [
-        "54",
+        "45",
         0
       ],
       "negative": [
-        "55",
-        0
+        "45",
+        1
       ],
       "latent_image": [
         "70",
@@ -212,6 +212,22 @@
         "13",
         0
       ]
+    }
+  },
+  "71": {
+    "class_type": "DWPreprocessor",
+    "inputs": {
+      "image": [
+        "46",
+        0
+      ],
+      "detect_hand": "enable",
+      "detect_body": "enable",
+      "detect_face": "disable",
+      "resolution": 512,
+      "bbox_detector": "yolox_l.onnx",
+      "pose_estimator": "dw-ll_ucoco_384.onnx",
+      "scale_stick_for_xinsr_cn": "disable"
     }
   }
 }
