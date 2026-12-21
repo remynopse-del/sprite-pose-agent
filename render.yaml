@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: val-spritefy-studio
+    runtime: node
+    plan: free
+    buildCommand: echo 'No build step required'
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: RUNPOD_ENDPOINT_ID
+        sync: false
+      - key: RUNPOD_API_KEY
+        sync: false
+      - key: VAL_SPRITEFY_ACCESS_KEY
+        sync: false
+      - key: SPRITEFY_BG_REMOVAL_MODEL
+        value: BiRefNet-general
