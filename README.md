@@ -12,6 +12,16 @@ Open [`val-spritefy.html`](val-spritefy.html) to prepare a multi-view collage an
 
 This is the first preparation milestone only. It does not yet run identity-preserving AI transformation, cloud GPU jobs, or automated likeness scoring. The next step is to connect the approved crops to an authenticated ComfyUI worker and add a visual likeness-review/correction screen.
 
+## Val Spritefy Studio interface
+
+Open [`studio.html`](studio.html) for the guided collage-to-sprite preparation workspace. The interface uses a four-step flow — references, pose separation, sprite creation, and review/export — with plain-language explanations of which reference controls identity and which controls clothing and pose. It is designed as a simplified creator-facing interface, using the task-based flow found in sprite-generation products and the simplified-controls approach of ComfyUI App Mode.
+
+The Studio currently implements reference uploads, manual collage cropping, crop review/renaming/removal, PNG crop export, and a JSON manifest. The generation sliders are illustrative settings only; they are not wired to the ComfyUI endpoint yet. The transparency check explains when manual cropping is required; it does not perform automatic segmentation. Do not treat this UI milestone as an operational AI generator or cloud service.
+
+## Browser deployment
+
+A GitHub Actions workflow at `.github/workflows/deploy-val-spritefy-studio.yml` publishes the standalone Studio page to GitHub Pages after it is merged to `main`. Before the first deployment, set the repository's **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow publishes the Studio as the site home page; it does not expose the ComfyUI server or upload private images.
+
 ## Run the prototype
 
 No package installation or build step is required.
