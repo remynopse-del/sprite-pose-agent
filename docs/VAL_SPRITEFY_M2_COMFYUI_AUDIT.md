@@ -72,3 +72,26 @@ The existing backend already accepts two image inputs, so the first integration 
 ## Not yet implemented
 
 This audit does not claim that the new Val Spritefy page is connected to the existing generation endpoint. The current endpoint is local-ComfyUI-oriented, uses IP-Adapter Plus, and returns a data URL after a synchronous render. A separate integration change must wire the crop UI to the endpoint and evolve the request/response contract before cloud deployment.
+
+
+## Additional owned forks checked
+
+These are also present in the connected GitHub account and were checked for fit:
+
+| Fork | Upstream | Decision for Val Spritefy | Why |
+|---|---|---|---|
+| `PowerPaint` | `open-mmlab/PowerPaint` | OPTIONAL M3 | Could provide masked region replacement, but overlaps the correction role already covered by ComfyUI inpainting nodes and IOPaint. Choose one correction backend after a quality test. |
+| `IOPaint` | `Sanster/IOPaint` | OPTIONAL M3 | Useful standalone inpainting UI/service. Do not add beside PowerPaint unless it provides a demonstrably better correction or mask workflow. |
+| `ProPainter` | `sczhou/ProPainter` | DEFER | Video object removal/inpainting is not needed for static collage views; revisit only for video-reference cleanup. |
+| `Segment-and-Track-Anything` | `Varun-sai-500/Segment-and-Track-Anything` | DEFER | Video tracking is excessive for a static six-view collage; use single-image masks first. |
+| `mediapipe` | `google-ai-edge/mediapipe` | OPTIONAL | Useful for lightweight landmarks, but redundant with MMPose if both are deployed. Select one based on measured landmark quality and install size. |
+| `Sports2D` | `davidpagnon/Sports2D` | DROP FROM CORE | Sports biomechanics/pose analysis is not needed when the collage itself is the pose authority. |
+| `FramePack` | `lllyasviel/FramePack` | DROP FROM CORE | Video generation is unrelated to the first static sprite conversion stage. |
+| `HunyuanVideo` | `Tencent-Hunyuan/HunyuanVideo` | DROP FROM CORE | Large video-generation stack; not needed for static multi-view sprite transformation. |
+| `game-assets-maker` | `hyhy111/game-assets-maker` | REVIEW / OPTIONAL | Generic asset generation may overlap the current app; only adopt a specific missing export feature. |
+| `Jiggle-Physics-Workflow` | user-owned repository | DEFER to animation stage | Secondary physics/animation workflow; not required for collage segmentation or likeness. |
+| `ShimejiStudio2D` | user-owned repository | DEFER to animation stage | Desktop companion/character behaviour project, not the image transformation backend. |
+
+### What "remove" means in this audit
+
+No forks have been deleted or changed. The recommendations remove tools from the *Val Spritefy runtime/dependency plan* where they add no value, duplicate an existing capability, or belong to a later milestone. Keeping the upstream forks in GitHub preserves the option to revisit them without loading their dependencies into the application.
