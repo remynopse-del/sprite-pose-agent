@@ -56,8 +56,8 @@ async function createCloudSpriteJob(payload) {
   workflow["46"].inputs.image = targetName;
   workflow["60"].inputs.image = identityName;
   workflow["64"].inputs.weight = Math.max(0.2, Math.min(1, Number(payload.identityStrength) / 100 || 0.75));
-  workflow["45"].inputs.strength = 0;
   const pose = Math.max(20, Math.min(100, Number(payload.poseStrength) || 90));
+  workflow["45"].inputs.strength = pose / 100;
   workflow["50"].inputs.denoise = Math.max(0.3, Math.min(0.8, 0.85 - pose / 100 * 0.5));
   workflow["50"].inputs.seed = Number.isInteger(Number(payload.seed)) && Number(payload.seed) >= 0 ? Number(payload.seed) : Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
   const style = Math.max(20, Math.min(100, Number(payload.styleStrength) || 70));
@@ -65,6 +65,12 @@ async function createCloudSpriteJob(payload) {
   workflow["55"].inputs.text = "different clothing, changed pose, changed silhouette, changed camera angle, text, watermark, cropped body, duplicate person, extra limbs, malformed hands, blurry, low quality";
   const sizes = [256,512,768,1024]; const size = sizes.includes(Number(payload.outputSize)) ? Number(payload.outputSize) : 512;
   workflow["69"].inputs.width = size; workflow["69"].inputs.height = size;
+  if (payload.transparentOutput) {
+    workflow["66"] = { class_type:"LoadBackgroundRemovalModel", inputs:{ bg_removal_name:"BiRefNet-general" } };
+    workflow["67"] = { class_type:"RemoveBackground", inputs:{ bg_removal_model:["66",0], image:["65",0] } };
+    workflow["68"] = { class_type:"JoinImageWithAlpha", inputs:{ image:["65",0], alpha:["67",0] } };
+    workflow["69"].inputs.image = ["68",0];
+  }
   const targetBase64 = dataUrlToBase64(payload.targetCrop);
   const identityBase64 = dataUrlToBase64(payload.identityPhoto);
   if (targetBase64.length + identityBase64.length > 7_500_000) throw new Error("The two images exceed the cloud upload limit. Reduce their dimensions or quality and retry.");
