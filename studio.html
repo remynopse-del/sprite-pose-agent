@@ -100,7 +100,7 @@ main{padding:28px clamp(16px,3vw,38px) 50px;min-width:0}.intro{display:flex;just
 const $=s=>document.querySelector(s),canvas=$('#work'),ctx=canvas.getContext('2d',{willReadFrequently:true});
 async function checkGenerationBackend(){
  const pill=document.querySelector("#backendStatus");
- try{const response=await fetch("/api/health");const data=await response.json();if(!response.ok||data.provider!=="runpod")throw new Error("Cloud endpoint is not configured");pill.textContent="Cloud GPU ready";pill.classList.add("ready");pill.classList.remove("offline")}
+ try{const response=await fetch("/api/health");const data=await response.json();if(!response.ok||data.provider!=="runpod")throw new Error("Cloud endpoint is not configured");pill.textContent="Cloud backend configured";pill.classList.add("ready");pill.classList.remove("offline")}
  catch(error){pill.textContent="Cloud not configured";pill.classList.add("offline");pill.classList.remove("ready")}
 }
 let cloudAccessKey=sessionStorage.getItem("valSpritefyAccessKey")||"";
