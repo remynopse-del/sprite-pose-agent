@@ -4,9 +4,11 @@ on:
     branches:
       - feature/val-spritefy-studio-ui
       - feature/val-spritefy-collage-pipeline
+      - feature/val-spritefy-cloud-runpod
   push:
     branches:
       - feature/val-spritefy-m3-generation-bridge
+      - feature/val-spritefy-cloud-runpod
 jobs:
   syntax:
     runs-on: ubuntu-latest
