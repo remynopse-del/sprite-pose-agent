@@ -4,8 +4,8 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
-const PORT = 4173;
-const COMFY = "http://127.0.0.1:8188";
+const PORT = Number(process.env.PORT || 4173);
+const COMFY = (process.env.COMFY_URL || "http://127.0.0.1:8188").replace(/\/$/, "");
 const MIME = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".json":"application/json", ".png":"image/png" };
 
 const json = (res, status, value) => {
@@ -127,6 +127,31 @@ async function generate(payload) {
   return `data:${output.headers.get("content-type") || "image/png"};base64,${bytes.toString("base64")}`;
 }
 
+async function generateValSprite(payload) {
+  if (!payload?.targetCrop || !payload?.identityPhoto) throw new Error("Both target crop and identity photo are required.");
+  const target = await uploadImage(payload.targetCrop, "val-target-crop");
+  const identity = await uploadImage(payload.identityPhoto, "val-identity");
+  const workflow = JSON.parse(await readFile(join(ROOT, "workflows", "val-spritefy-identity-transfer-api.json"), "utf8"));
+  workflow["46"].inputs.image = target.subfolder ? target.subfolder + "/" + target.name : target.name;
+  workflow["60"].inputs.image = identity.subfolder ? identity.subfolder + "/" + identity.name : identity.name;
+  workflow["64"].inputs.weight = Math.max(0.2, Math.min(1, Number(payload.identityStrength) / 100 || 0.75));
+  workflow["45"].inputs.strength = 0;
+  const pose = Math.max(20, Math.min(100, Number(payload.poseStrength) || 90));
+  workflow["50"].inputs.denoise = Math.max(0.3, Math.min(0.8, 0.85 - pose / 100 * 0.5));
+  workflow["50"].inputs.seed = Number.isInteger(Number(payload.seed)) && Number(payload.seed) >= 0 ? Number(payload.seed) : Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+  const style = Math.max(20, Math.min(100, Number(payload.styleStrength) || 70));
+  workflow["54"].inputs.text = "single full-body 2D game sprite, preserve the target crop exact pose, body silhouette, clothing, accessories and camera view, use the identity photo only for facial identity, visible hair and complexion, do not copy clothing or pose from identity photo, " + (style >= 80 ? "strictly preserve target crop illustration style and palette" : style >= 50 ? "closely match target crop illustration style and palette" : "use target crop as style reference with restrained interpretation");
+  workflow["55"].inputs.text = "different clothing, changed pose, changed silhouette, changed camera angle, text, watermark, cropped body, duplicate person, extra limbs, malformed hands, blurry, low quality";
+  const sizes = [256,512,768,1024]; const size = sizes.includes(Number(payload.outputSize)) ? Number(payload.outputSize) : 512;
+  workflow["69"].inputs.width = size; workflow["69"].inputs.height = size;
+  const queued = await fetch(COMFY + "/prompt", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:workflow,client_id:crypto.randomUUID()})});
+  const data = await queued.json(); if (!queued.ok || !data.prompt_id) throw new Error(data.error?.message || JSON.stringify(data.node_errors || data));
+  const image = await waitForOutput(data.prompt_id); const query = new URLSearchParams(image);
+  const output = await fetch(COMFY + "/view?" + query); if (!output.ok) throw new Error("Could not retrieve generated sprite.");
+  const bytes = Buffer.from(await output.arrayBuffer());
+  return {jobId:data.prompt_id,seed:workflow["50"].inputs.seed,image:"data:" + (output.headers.get("content-type") || "image/png") + ";base64," + bytes.toString("base64")};
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
@@ -139,6 +164,10 @@ const server = http.createServer(async (req, res) => {
         ...stats,
         capabilities: { backgroundRemovalModels }
       });
+    }
+    if (url.pathname === "/api/val-spritefy/generate" && req.method === "POST") {
+      const payload = JSON.parse((await readBody(req)).toString("utf8"));
+      return json(res, 200, await generateValSprite(payload));
     }
     if (url.pathname === "/api/comfy/generate" && req.method === "POST") {
       const payload = JSON.parse((await readBody(req)).toString("utf8"));

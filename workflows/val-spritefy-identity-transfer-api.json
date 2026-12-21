@@ -1,0 +1,217 @@
+{
+  "5": {
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage"
+  },
+  "11": {
+    "inputs": {
+      "control_net_name": "control_v11p_sd15_openpose_fp16.safetensors"
+    },
+    "class_type": "ControlNetLoader"
+  },
+  "13": {
+    "inputs": {
+      "vae_name": "vae-ft-mse-840000-ema-pruned.safetensors"
+    },
+    "class_type": "VAELoader"
+  },
+  "38": {
+    "inputs": {
+      "stop_at_clip_layer": -2,
+      "clip": [
+        "47",
+        1
+      ]
+    },
+    "class_type": "CLIPSetLastLayer"
+  },
+  "45": {
+    "inputs": {
+      "strength": 1,
+      "start_percent": 0,
+      "end_percent": 1,
+      "positive": [
+        "54",
+        0
+      ],
+      "negative": [
+        "55",
+        0
+      ],
+      "control_net": [
+        "11",
+        0
+      ],
+      "image": [
+        "46",
+        0
+      ]
+    },
+    "class_type": "ControlNetApplyAdvanced"
+  },
+  "46": {
+    "inputs": {
+      "image": "sprite-pose-input.png"
+    },
+    "class_type": "LoadImage"
+  },
+  "47": {
+    "inputs": {
+      "ckpt_name": "DreamShaper_8_pruned.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple"
+  },
+  "49": {
+    "inputs": {
+      "samples": [
+        "50",
+        0
+      ],
+      "vae": [
+        "13",
+        0
+      ]
+    },
+    "class_type": "VAEDecode"
+  },
+  "50": {
+    "inputs": {
+      "seed": 1,
+      "steps": 28,
+      "cfg": 7,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.45,
+      "model": [
+        "64",
+        0
+      ],
+      "positive": [
+        "54",
+        0
+      ],
+      "negative": [
+        "55",
+        0
+      ],
+      "latent_image": [
+        "70",
+        0
+      ]
+    },
+    "class_type": "KSampler"
+  },
+  "51": {
+    "inputs": {
+      "filename_prefix": "SpritePose/frame",
+      "images": [
+        "69",
+        0
+      ]
+    },
+    "class_type": "SaveImage"
+  },
+  "54": {
+    "inputs": {
+      "text": "full-body 2D game sprite",
+      "clip": [
+        "38",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "55": {
+    "inputs": {
+      "text": "text, watermark, cropped, worst quality, low quality, blurry, extra limbs, malformed hands, duplicate body",
+      "clip": [
+        "38",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "60": {
+    "inputs": {
+      "image": "sprite-reference.png"
+    },
+    "class_type": "LoadImage"
+  },
+  "63": {
+    "inputs": {
+      "model": [
+        "47",
+        0
+      ],
+      "preset": "PLUS (high strength)"
+    },
+    "class_type": "IPAdapterUnifiedLoader"
+  },
+  "64": {
+    "inputs": {
+      "model": [
+        "63",
+        0
+      ],
+      "ipadapter": [
+        "63",
+        1
+      ],
+      "image": [
+        "60",
+        0
+      ],
+      "weight": 0.75,
+      "weight_type": "linear",
+      "combine_embeds": "concat",
+      "start_at": 0,
+      "end_at": 1,
+      "embeds_scaling": "V only"
+    },
+    "class_type": "IPAdapterAdvanced"
+  },
+  "65": {
+    "inputs": {
+      "image": [
+        "49",
+        0
+      ],
+      "k_colors": 24,
+      "k_seed": 42,
+      "output_scale": 1,
+      "fallback_target_segments": 96,
+      "pixel_size": 0
+    },
+    "class_type": "PixelSnapper"
+  },
+  "69": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "65",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "width": 512,
+      "height": 512,
+      "crop": "disabled"
+    }
+  },
+  "70": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "46",
+        0
+      ],
+      "vae": [
+        "13",
+        0
+      ]
+    }
+  }
+}
