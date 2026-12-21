@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Val Spritefy single-view generation request contract",
+  "status": "proposed",
+  "inputs": {
+    "identity_photo": {
+      "required": true,
+      "description": "Original photo used only for identity cues such as face, visible hair and complexion."
+    },
+    "approved_target_crop": {
+      "required": true,
+      "description": "Approved collage crop; authoritative for pose, clothing, silhouette, camera view and target illustration style."
+    }
+  },
+  "controls": {
+    "identity_strength": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.75 },
+    "pose_strength": { "type": "number", "minimum": 0, "maximum": 2, "default": 1 },
+    "style_strength": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 },
+    "seed": { "type": "integer", "default": -1, "description": "-1 means create and return a seed; fixed values make review reproducible." },
+    "transparent_output": { "type": "boolean", "default": true },
+    "output_size": { "type": "integer", "enum": [128, 256, 512, 1024], "default": 512 }
+  },
+  "rules": [
+    "Never merge the identity photo and target crop into one input image.",
+    "Never use identity-photo clothing to replace target-crop clothing.",
+    "Never mark a generated view approved automatically.",
+    "Keep source files immutable and record their hashes and crop coordinates.",
+    "Run one view before submitting a multi-view batch."
+  ],
+  "proposed_response": {
+    "job_id": "string",
+    "status": "queued|running|succeeded|failed",
+    "output_uri": "string|null",
+    "seed": "integer",
+    "source_crop_id": "string",
+    "error": "string|null"
+  }
+}
