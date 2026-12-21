@@ -1,0 +1,33 @@
+name: Val Spritefy M3 checks
+on:
+  pull_request:
+    branches:
+      - feature/val-spritefy-studio-ui
+      - feature/val-spritefy-collage-pipeline
+  push:
+    branches:
+      - feature/val-spritefy-m3-generation-bridge
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check server JavaScript
+        run: node --check server.mjs
+      - name: Check Studio inline JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('studio.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S)
+          if not scripts:
+              raise SystemExit('No inline script found in studio.html')
+          Path('/tmp/studio-inline.js').write_text('\n'.join(scripts), encoding='utf-8')
+          PY
+          node --check /tmp/studio-inline.js
+      - name: Validate ComfyUI workflow JSON
+        run: python3 -m json.tool workflows/val-spritefy-identity-transfer-api.json > /dev/null
