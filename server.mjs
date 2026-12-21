@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PORT = Number(process.env.PORT || 4173);
 const COMFY = (process.env.COMFY_URL || "http://127.0.0.1:8188").replace(/\/$/, "");
+const RUNPOD_ENDPOINT_ID = process.env.RUNPOD_ENDPOINT_ID || "";
+const RUNPOD_API_KEY = process.env.RUNPOD_API_KEY || "";
+const ACCESS_KEY = process.env.VAL_SPRITEFY_ACCESS_KEY || "";
 const MIME = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".json":"application/json", ".png":"image/png" };
 
 const json = (res, status, value) => {
@@ -13,10 +16,78 @@ const json = (res, status, value) => {
   res.end(JSON.stringify(value));
 };
 
-async function readBody(req) {
-  const parts = [];
-  for await (const part of req) parts.push(part);
+async function readBody(req, maxBytes = 9 * 1024 * 1024) {
+  const parts = []; let total = 0;
+  for await (const part of req) { total += part.length; if (total > maxBytes) throw new Error("Upload is too large. Reduce image size and try again."); parts.push(part); }
   return Buffer.concat(parts);
+}
+
+function authorized(req) {
+  if (!ACCESS_KEY) return false;
+  const value = req.headers.authorization || "";
+  return value === "Bearer " + ACCESS_KEY;
+}
+
+function requireCloudConfig() {
+  if (!RUNPOD_ENDPOINT_ID || !RUNPOD_API_KEY) throw new Error("Cloud GPU is not configured yet. Add RUNPOD_ENDPOINT_ID and RUNPOD_API_KEY to the hosting service environment.");
+}
+
+function dataUrlToBase64(value) {
+  if (typeof value !== "string" || !value.startsWith("data:image/")) throw new Error("Expected a valid image upload.");
+  const comma = value.indexOf(","); if (comma < 0) throw new Error("Invalid image data.");
+  return value.slice(comma + 1);
+}
+
+async function runpodRequest(path, options = {}) {
+  const response = await fetch("https://api.runpod.ai/v2/" + RUNPOD_ENDPOINT_ID + path, {
+    ...options, headers: { Authorization: "Bearer " + RUNPOD_API_KEY, "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || data.message || "Cloud GPU request failed (" + response.status + ").");
+  return data;
+}
+
+async function createCloudSpriteJob(payload) {
+  requireCloudConfig();
+  if (!payload?.targetCrop || !payload?.identityPhoto) throw new Error("Both the target crop and original identity photo are required.");
+  const workflow = JSON.parse(await readFile(join(ROOT, "workflows", "val-spritefy-identity-transfer-api.json"), "utf8"));
+  const targetName = "val-target-" + crypto.randomUUID() + ".png";
+  const identityName = "val-identity-" + crypto.randomUUID() + ".png";
+  workflow["46"].inputs.image = targetName;
+  workflow["60"].inputs.image = identityName;
+  workflow["64"].inputs.weight = Math.max(0.2, Math.min(1, Number(payload.identityStrength) / 100 || 0.75));
+  workflow["45"].inputs.strength = 0;
+  const pose = Math.max(20, Math.min(100, Number(payload.poseStrength) || 90));
+  workflow["50"].inputs.denoise = Math.max(0.3, Math.min(0.8, 0.85 - pose / 100 * 0.5));
+  workflow["50"].inputs.seed = Number.isInteger(Number(payload.seed)) && Number(payload.seed) >= 0 ? Number(payload.seed) : Math.floor(Math.random() * Number.MAX_SAFE_INTEGER);
+  const style = Math.max(20, Math.min(100, Number(payload.styleStrength) || 70));
+  workflow["54"].inputs.text = "single full-body 2D game sprite, preserve the target crop exact pose, body silhouette, clothing, accessories and camera view, use the identity photo only for facial identity, visible hair and complexion, do not copy clothing or pose from identity photo, " + (style >= 80 ? "strictly preserve target crop illustration style and palette" : style >= 50 ? "closely match target crop illustration style and palette" : "use target crop as style reference with restrained interpretation");
+  workflow["55"].inputs.text = "different clothing, changed pose, changed silhouette, changed camera angle, text, watermark, cropped body, duplicate person, extra limbs, malformed hands, blurry, low quality";
+  const sizes = [256,512,768,1024]; const size = sizes.includes(Number(payload.outputSize)) ? Number(payload.outputSize) : 512;
+  workflow["69"].inputs.width = size; workflow["69"].inputs.height = size;
+  const targetBase64 = dataUrlToBase64(payload.targetCrop);
+  const identityBase64 = dataUrlToBase64(payload.identityPhoto);
+  if (targetBase64.length + identityBase64.length > 7_500_000) throw new Error("The two images exceed the cloud upload limit. Reduce their dimensions or quality and retry.");
+  const result = await runpodRequest("/run", { method:"POST", body:JSON.stringify({ input:{ workflow, images:[{name:targetName,image:targetBase64},{name:identityName,image:identityBase64}] } }) });
+  if (!result.id) throw new Error("RunPod did not return a job ID.");
+  return { jobId:result.id, seed:workflow["50"].inputs.seed, status:result.status || "IN_QUEUE" };
+}
+
+async function getCloudSpriteJob(jobId) {
+  requireCloudConfig();
+  const result = await runpodRequest("/status/" + encodeURIComponent(jobId), { method:"GET", headers:{} });
+  if (result.status === "COMPLETED") {
+    const image = result.output?.images?.[0];
+    if (!image?.data) throw new Error("Cloud job completed without an image.");
+    let dataUrl;
+    if (image.type === "s3_url") {
+      const file = await fetch(image.data); if (!file.ok) throw new Error("Could not retrieve cloud output image.");
+      const bytes = Buffer.from(await file.arrayBuffer()); dataUrl = "data:" + (file.headers.get("content-type") || "image/png") + ";base64," + bytes.toString("base64");
+    } else dataUrl = "data:image/png;base64," + image.data;
+    return { jobId, status:"COMPLETED", image:dataUrl };
+  }
+  if (result.status === "FAILED" || result.status === "CANCELLED" || result.status === "TIMED_OUT") return { jobId, status:result.status, error:result.error || result.output?.error || "Cloud generation did not complete." };
+  return { jobId, status:result.status || "IN_PROGRESS" };
 }
 
 async function uploadImage(dataUrl, prefix) {
@@ -155,6 +226,20 @@ async function generateValSprite(payload) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
+    if (url.pathname === "/api/health") return json(res, 200, { ok:true, provider:RUNPOD_ENDPOINT_ID && RUNPOD_API_KEY ? "runpod" : "not-configured", accessProtection:!!ACCESS_KEY });
+    if (url.pathname.startsWith("/api/val-spritefy/") && !authorized(req)) return json(res, 401, { error:"Enter the Studio access key to use cloud generation." });
+    if (url.pathname === "/api/val-spritefy/jobs" && req.method === "POST") {
+      const payload = JSON.parse((await readBody(req)).toString("utf8"));
+      return json(res, 202, await createCloudSpriteJob(payload));
+    }
+    if (url.pathname.startsWith("/api/val-spritefy/jobs/") && req.method === "GET") {
+      const jobId = decodeURIComponent(url.pathname.slice("/api/val-spritefy/jobs/".length));
+      return json(res, 200, await getCloudSpriteJob(jobId));
+    }
+    if (url.pathname.startsWith("/api/val-spritefy/jobs/") && req.method === "DELETE") {
+      requireCloudConfig(); const jobId = decodeURIComponent(url.pathname.slice("/api/val-spritefy/jobs/".length));
+      return json(res, 200, await runpodRequest("/cancel/" + encodeURIComponent(jobId), { method:"POST", body:"{}" }));
+    }
     if (url.pathname === "/api/comfy/status") {
       const response = await fetch(`${COMFY}/system_stats`);
       const stats = await response.json();
@@ -194,6 +279,6 @@ server.on("error", error => {
   throw error;
 });
 
-server.listen(PORT, "127.0.0.1", () => {
+server.listen(PORT, process.env.HOST || "0.0.0.0", () => {
   console.log(`Sprite Pose Agent v1.3.1: http://127.0.0.1:${PORT}`);
 });
