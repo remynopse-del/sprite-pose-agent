@@ -50,6 +50,10 @@ The final stage scales every frame to an exact square Unity sprite size: 16, 32,
 
 Rendered images are retained against their frame for the current browser session, appear as timeline thumbnails, and replace pose guides in sprite-sheet export. **Render all missing frames** processes the remainder of the sequence one at a time.
 
+## Val Spritefy Studio (local generation)
+
+Open `studio.html` through the local Node server at `http://127.0.0.1:4173/studio.html` after starting `node server.mjs` and a configured local ComfyUI instance. Each approved crop can be generated using the crop as the image-to-image source and the separate identity photo through IP-Adapter. See [the M3 local generation guide](docs/VAL_SPRITEFY_M3_LOCAL_GENERATION.md) for requirements and limitations. GitHub Pages serves only the static interface; it does not host the generation API.
+
 ## Sprite Sheet Lab
 
 Open `sheet-lab.html` from the main source panel to process generated cyan-background sheets without involving ComfyUI. The lab provides:
