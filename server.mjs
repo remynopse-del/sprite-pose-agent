@@ -66,7 +66,7 @@ async function createCloudSpriteJob(payload) {
   const sizes = [256,512,768,1024]; const size = sizes.includes(Number(payload.outputSize)) ? Number(payload.outputSize) : 512;
   workflow["69"].inputs.width = size; workflow["69"].inputs.height = size;
   if (payload.transparentOutput) {
-    workflow["66"] = { class_type:"LoadBackgroundRemovalModel", inputs:{ bg_removal_name:"BiRefNet-general" } };
+    workflow["66"] = { class_type:"LoadBackgroundRemovalModel", inputs:{ bg_removal_name:(process.env.SPRITEFY_BG_REMOVAL_MODEL || "BiRefNet-general") } };
     workflow["67"] = { class_type:"RemoveBackground", inputs:{ bg_removal_model:["66",0], image:["65",0] } };
     workflow["68"] = { class_type:"JoinImageWithAlpha", inputs:{ image:["65",0], alpha:["67",0] } };
     workflow["69"].inputs.image = ["68",0];
