@@ -122,7 +122,7 @@ async function generateCrop(index){
  item.generating=true;render();say("Sending this approved crop and identity photo to ComfyUI. This may take several minutes…");
  try{
   const targetCrop=item.canvas.toDataURL("image/png");const identityPhoto=await fileToDataUrl(identityFile);
-  const response=await fetch("/api/val-spritefy/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({targetCrop,identityPhoto,identityStrength:Number($("#identityStrength").value),poseStrength:Number($("#poseStrength").value),styleStrength:Number($("#styleStrength").value,outputSize:Number($("#outputSize").value.replace(/[^0-9]/g,""))})});
+  const response=await fetch("/api/val-spritefy/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({targetCrop,identityPhoto,identityStrength:Number($("#identityStrength").value),poseStrength:Number($("#poseStrength").value),styleStrength:Number($("#styleStrength").value),outputSize:Number($("#outputSize").value.replace(/[^0-9]/g,""))})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Generation failed");
   item.generatedUrl=data.image;item.jobId=data.jobId;item.seed=data.seed;item.generating=false;render();say("Generated sprite ready for review. Job "+data.jobId+" · seed "+data.seed+". Check likeness, clothing, pose and transparent edges before approval.");
  }catch(error){item.generating=false;render();say("Generation failed: "+error.message+". Confirm the local Sprite Pose server and ComfyUI are running and the required models/custom nodes are installed.")}
