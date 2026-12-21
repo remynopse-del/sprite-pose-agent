@@ -18,6 +18,12 @@ Open [`studio.html`](studio.html) for the guided collage-to-sprite preparation w
 
 The Studio currently implements reference uploads, manual collage cropping, crop review/renaming/removal, PNG crop export, and a JSON manifest. The generation sliders are illustrative settings only; they are not wired to the ComfyUI endpoint yet. The transparency check explains when manual cropping is required; it does not perform automatic segmentation. Do not treat this UI milestone as an operational AI generator or cloud service.
 
+## Everyday Life scene backgrounds
+
+Open [backgrounds.html](backgrounds.html) to load your locally extracted Everyday Life Backgrounds pack, browse the 200 locations with day/sunset/night variants, choose native/720p/1080p artwork, and preview a Spritefy PNG over a selected scene. The page works locally in the browser; it does not upload background artwork or character images to GitHub or the cloud. Select the pack's 01_Backgrounds/Backgrounds folder in the folder picker. See [the asset-use and setup notes](docs/EVERYDAY_LIFE_BACKGROUNDS.md).
+
+**Important licence boundary:** do not commit the supplied background PNGs or redistribute them as a standalone pack in this public repository. Keep the downloaded pack locally and bundle its artwork only inside a finished game/project in accordance with the supplied licence.
+
 ## Browser deployment
 
 A GitHub Actions workflow at `.github/workflows/deploy-val-spritefy-studio.yml` publishes the standalone Studio page to GitHub Pages after it is merged to `main`. Before the first deployment, set the repository's **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow publishes the Studio as the site home page; it does not expose the ComfyUI server or upload private images.
