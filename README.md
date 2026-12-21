@@ -6,6 +6,12 @@ A web-based foundation for turning one supplied character image into coherent an
 
 The first prototype focuses on the core workflow: upload a character, choose an animation template, adjust its canonical skeletons over the reference, preview timing, and export a sprite sheet plus structured metadata. The initial library includes idle, walk, run, jump, crouch, crawl, hurt, death, and get-up sequences. Prop-heavy and multi-character WW1 motion will arrive later as richer optional pose packs.
 
+## Val Spritefy collage preparation (new)
+
+Open [`val-spritefy.html`](val-spritefy.html) to prepare a multi-view collage and a separate identity photograph. The tool supports manual pose crops and a basic alpha-connected-component proposal when the collage already has transparency. It exports individual PNG crops and a JSON crop manifest. Review all detected components: alpha fragments can produce extra crops, and overlapping silhouettes still need manual handling.
+
+This is the first preparation milestone only. It does not yet run identity-preserving AI transformation, cloud GPU jobs, or automated likeness scoring. The next step is to connect the approved crops to an authenticated ComfyUI worker and add a visual likeness-review/correction screen.
+
 ## Run the prototype
 
 No package installation or build step is required.

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Val Spritefy · Collage Prep</title>
+<style>
+:root{color-scheme:dark;--bg:#11151b;--panel:#1b222c;--line:#354252;--muted:#aab6c5;--accent:#9bd4c2;--ink:#f4f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:22px max(18px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);background:#171e27}
+h1{font-size:clamp(24px,4vw,38px);margin:0 0 5px}h2{font-size:19px;margin:0 0 12px}.sub,.hint,small{color:var(--muted)}
+main{max-width:1180px;margin:24px auto;padding:0 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #627286;border-radius:10px;padding:12px}
+input[type=file]{width:100%;margin-top:8px;color:var(--muted)}
+.preview{width:100%;max-height:240px;object-fit:contain;background:#0c1015;border-radius:8px;margin-top:10px;display:none}
+#work{width:100%;height:auto;max-height:68vh;object-fit:contain;background-color:#0c1015;background-image:linear-gradient(45deg,#202832 25%,transparent 25%),linear-gradient(-45deg,#202832 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#202832 75%),linear-gradient(-45deg,transparent 75%,#202832 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;border-radius:8px;touch-action:none;display:block}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{border:1px solid var(--line);background:#293443;color:var(--ink);padding:10px 13px;border-radius:9px;font-weight:650}
+button.primary{background:var(--accent);color:#10201b;border-color:var(--accent)}button:disabled{opacity:.4}
+#crops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.crop{background:#121820;border:1px solid var(--line);border-radius:9px;padding:8px}
+.crop canvas{width:100%;max-height:180px;object-fit:contain;background-color:#0b0f14;background-image:linear-gradient(45deg,#26303a 25%,transparent 25%),linear-gradient(-45deg,#26303a 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#26303a 75%),linear-gradient(-45deg,transparent 75%,#26303a 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.crop input{width:100%;margin:7px 0;background:#111820;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px}
+.crop button{padding:6px 8px;font-size:12px}
+.status{padding:10px;border-radius:8px;background:#121a22;color:var(--muted);white-space:pre-wrap}
+.notice{border-left:3px solid #d9b36c;padding:9px 12px;background:#28251e;color:#ead9b8;border-radius:4px}
+@media(max-width:760px){main{grid-template-columns:1fr}.uploads{grid-template-columns:1fr}#work{max-height:55vh}}
+</style>
+</head>
+<body>
+<header><h1>Val Spritefy · Collage Prep</h1><div class="sub">Milestone 1 — separate and approve the target poses before AI transformation.</div></header>
+<main>
+<section class="card">
+<h2>1. Add both references</h2>
+<div class="uploads">
+ <div class="upload"><b>Target collage</b><div class="hint">Defines pose, view, clothing and target illustration style.</div><input id="collageFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="collagePreview" class="preview" alt="Target collage preview"></div>
+ <div class="upload"><b>Original identity photo</b><div class="hint">Guides facial identity and visible hair/complexion traits.</div><input id="identityFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="identityPreview" class="preview" alt="Identity reference preview"></div>
+</div>
+<h2 style="margin-top:18px">2. Select each pose from the collage</h2>
+<p class="hint">If the collage has transparency, try automatic separation. Otherwise drag a rectangle around each pose. You can add six separate crops manually.</p>
+<div class="actions"><button id="auto">Detect transparent components</button><button id="add" class="primary" disabled>Add selected crop</button><button id="undo" disabled>Undo crop</button></div>
+<canvas id="work"></canvas>
+<div class="hint" id="coordinates">Upload the target collage to begin.</div>
+<div class="actions"><button id="exportAll" class="primary" disabled>Export approved PNGs + manifest</button><button id="clear">Clear crops</button></div>
+<div class="status" id="status" role="status">Waiting for target collage and identity photo.</div>
+</section>
+<aside class="card">
+<h2>3. Review the separated views</h2>
+<div class="notice">The collage is the authority for clothing and pose. Keep the black top, grey leggings and shoes shown there. Do not copy the blue jeans from the identity photograph.</div>
+<p class="hint">Each crop can be renamed and removed. Exported crops preserve the source pixels and any existing alpha channel. This stage does not invent transparent backgrounds for photos with solid backgrounds.</p>
+<div id="crops"></div>
+<p class="hint" id="count">0 poses approved · target is 6</p>
+</aside>
+</main>
+<script>
+const $=s=>document.querySelector(s), canvas=$('#work'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+let collage=null,identityUrl='',selection=null,drag=null,crops=[];
+function loadFile(file,preview,cb){if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{preview.src=u;preview.style.display='block';cb(im,u)};im.src=u}
+$('#collageFile').addEventListener('change',e=>loadFile(e.target.files[0],$('#collagePreview'),(im)=>{collage=im;canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;ctx.drawImage(im,0,0);selection=null;crops=[];renderCrops();$('#add').disabled=false;status('Collage loaded: '+im.naturalWidth+' × '+im.naturalHeight+'. Drag around a pose, then Add selected crop.')}))
+$('#identityFile').addEventListener('change',e=>loadFile(e.target.files[0],$('#identityPreview'),(im,u)=>{identityUrl=u;status('Identity photo loaded. It will be retained as the identity reference; this prep stage does not transform the image.')}))
+function status(s){$('#status').textContent=s}
+function draw(){if(!collage)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(collage,0,0);if(selection){ctx.save();ctx.strokeStyle='#7fffd4';ctx.lineWidth=Math.max(2,canvas.width/500);ctx.setLineDash([8,5]);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);ctx.restore()}}
+function point(e){const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(canvas.width,(e.clientX-r.left)*canvas.width/r.width)),y:Math.max(0,Math.min(canvas.height,(e.clientY-r.top)*canvas.height/r.height))}}
+canvas.addEventListener('pointerdown',e=>{if(!collage)return;canvas.setPointerCapture(e.pointerId);drag=point(e);selection={x:drag.x,y:drag.y,w:0,h:0};draw()});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);selection={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(p.x-drag.x),h:Math.abs(p.y-drag.y)};draw();$('#coordinates').textContent='Crop: '+[selection.x,selection.y,selection.w,selection.h].map(Math.round).join(', ')});
+canvas.addEventListener('pointerup',()=>{drag=null;$('#add').disabled=!(selection&&selection.w>5&&selection.h>5)});
+function addCrop(rect,label){const c=document.createElement('canvas');c.width=Math.round(rect.w);c.height=Math.round(rect.h);c.getContext('2d').drawImage(collage,rect.x,rect.y,rect.w,rect.h,0,0,c.width,c.height);crops.push({canvas:c,label:label||'View '+(crops.length+1),rect});renderCrops()}
+$('#add').onclick=()=>{if(selection&&selection.w>5&&selection.h>5){addCrop(selection);selection=null;draw();$('#add').disabled=true;status('Crop added. Select the next pose.')}};
+$('#undo').onclick=()=>{crops.pop();renderCrops()};
+$('#clear').onclick=()=>{crops=[];renderCrops();status('All crops cleared.')};
+function renderCrops(){const root=$('#crops');root.innerHTML='';crops.forEach((item,i)=>{const box=document.createElement('div');box.className='crop';const preview=document.createElement('canvas');preview.width=item.canvas.width;preview.height=item.canvas.height;preview.getContext('2d').drawImage(item.canvas,0,0);const name=document.createElement('input');name.value=item.label;name.setAttribute('aria-label','Pose name');name.oninput=()=>item.label=name.value;const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{crops.splice(i,1);renderCrops()};box.append(preview,name,del);root.append(box)});$('#count').textContent=crops.length+' poses approved · target is 6';$('#undo').disabled=!crops.length;$('#exportAll').disabled=!crops.length}
+function components(){if(!collage)return;const w=canvas.width,h=canvas.height,d=ctx.getImageData(0,0,w,h).data,seen=new Uint8Array(w*h),found=[];const threshold=16;for(let i=0;i<w*h;i++){if(seen[i]||d[i*4+3]<=threshold)continue;let stack=[i],minX=w,minY=h,maxX=0,maxY=0,area=0;seen[i]=1;while(stack.length){const n=stack.pop(),x=n%w,y=(n/w)|0;area++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;const ns=[x>0?n-1:-1,x<w-1?n+1:-1,y>0?n-w:-1,y<h-1?n+w:-1];for(const q of ns)if(q>=0&&!seen[q]&&d[q*4+3]>threshold){seen[q]=1;stack.push(q)}}if(area>Math.max(120,(w*h)*.0004)&&(maxX-minX)>12&&(maxY-minY)>12)found.push({x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1,area})}
+found.sort((a,b)=>a.x-b.x||a.y-b.y);return found}
+$('#auto').onclick=()=>{if(!collage)return;ctx.drawImage(collage,0,0);const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;let transparent=0;for(let i=3;i<data.length;i+=4)if(data[i]<250)transparent++;if(!transparent){status('No meaningful transparent pixels detected. Use manual drag selection, or connect a segmentation model for background removal.');return}const found=components();if(!found.length){status('No separate alpha components found. Use manual selection.');return}found.forEach((r,i)=>addCrop(r,'View '+(i+1)));status('Detected '+found.length+' transparent connected component(s). Review crops carefully; fragments may need manual correction.');};
+$('#exportAll').onclick=()=>{crops.forEach((item,i)=>{const a=document.createElement('a');a.href=item.canvas.toDataURL('image/png');a.download='val-spritefy-'+String(i+1).padStart(2,'0')+'-'+item.label.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';a.click()});const manifest={project:'Val Spritefy',stage:'M1-collage-prep',identityReferenceLoaded:!!identityUrl,clothingAuthority:'target collage (black top, grey leggings, shoes)',poseCount:crops.length,poses:crops.map((p,i)=>({index:i+1,label:p.label,crop:p.rect,width:p.canvas.width,height:p.canvas.height,alphaPreserved:true,approval:'user-reviewed-before-export'})),note:'Crops preserve source pixels and existing alpha. No AI identity transformation or background removal is performed in this milestone.'};const blob=new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='val-spritefy-manifest.json';a.click();URL.revokeObjectURL(u);status('Export started for '+crops.length+' PNG crops and the JSON manifest.')};
+</script>
+</body></html>
