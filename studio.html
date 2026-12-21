@@ -11,7 +11,7 @@
 button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}
 .topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:#111923;position:sticky;top:0;z-index:5}
 .brand{display:flex;gap:12px;align-items:center;font-weight:800;letter-spacing:.02em}.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#a3e6ce,#4e9b82);display:grid;place-items:center;color:#10231d;font-size:18px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.08em}
-.top-actions{display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);padding:7px 11px;border-radius:99px;color:var(--muted);font-size:12px}.pill.ready{color:var(--mint);border-color:#356451;background:#12271f}
+.top-actions{display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);padding:7px 11px;border-radius:99px;color:var(--muted);font-size:12px}.pill.ready{color:var(--mint);border-color:#356451;background:#12271f}.pill.offline{color:#ef9a9a;border-color:#754343;background:#2b1919}
 .layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 68px)}
 .sidebar{border-right:1px solid var(--line);padding:24px 14px;background:#101720}.side-label{font-size:10px;letter-spacing:.14em;color:#728196;font-weight:800;padding:0 12px;margin:8px 0 12px}.nav{display:flex;gap:11px;align-items:center;padding:11px 12px;border-radius:11px;color:var(--muted);margin:4px 0}.nav.active{background:#1d342e;color:var(--mint);font-weight:700}.nav .num{width:23px;height:23px;border-radius:8px;display:grid;place-items:center;background:#253242;font-size:11px}.nav.active .num{background:#2c5949;color:#d9ffed}
 .sidebar-note{margin:28px 5px 0;padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.sidebar-note strong{display:block;color:var(--text);margin-bottom:4px}
@@ -37,7 +37,7 @@ main{padding:28px clamp(16px,3vw,38px) 50px;min-width:0}.intro{display:flex;just
 <body>
 <header class="topbar">
  <div class="brand"><div class="brandmark">V</div><div>VAL SPRITEFY<small>CHARACTER WORKSHOP</small></div></div>
- <div class="top-actions"><span class="pill">Browser workspace</span><span class="pill ready">M3 · Local generation</span></div>
+ <div class="top-actions"><span class="pill">Browser workspace</span><span class="pill ready">M3 · Local generation</span><span class="pill" id="backendStatus">Checking ComfyUI…</span></div>
 </header>
 <div class="layout">
  <aside class="sidebar">
@@ -98,6 +98,12 @@ main{padding:28px clamp(16px,3vw,38px) 50px;min-width:0}.intro{display:flex;just
 </div>
 <script>
 const $=s=>document.querySelector(s),canvas=$('#work'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+async function checkGenerationBackend(){
+ const pill=document.querySelector('#backendStatus');
+ try{const response=await fetch('/api/comfy/status');if(!response.ok)throw new Error('ComfyUI server unavailable');await response.json();pill.textContent='ComfyUI connected';pill.classList.add('ready');pill.classList.remove('offline')}
+ catch(error){pill.textContent='ComfyUI offline';pill.classList.add('offline');pill.classList.remove('ready')}
+}
+checkGenerationBackend();
 let collage=null,identityFile=null,selection=null,drag=null,crops=[],collageName='',identityName='';
 function say(t){$('#status').textContent=t}
 function load(file,preview,box,mini,callback){if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{preview.src=url;mini.src=url;box.classList.add('loaded');mini.closest('.reference-mini').classList.add('loaded');callback(im,file.name)};im.src=url}
