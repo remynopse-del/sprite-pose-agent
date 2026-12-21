@@ -18,6 +18,10 @@ Open [`studio.html`](studio.html) for the guided collage-to-sprite preparation w
 
 The Studio currently implements reference uploads, manual collage cropping, crop review/renaming/removal, PNG crop export, and a JSON manifest. The generation sliders are illustrative settings only; they are not wired to the ComfyUI endpoint yet. The transparency check explains when manual cropping is required; it does not perform automatic segmentation. Do not treat this UI milestone as an operational AI generator or cloud service.
 
+## Browser deployment
+
+A GitHub Actions workflow at `.github/workflows/deploy-val-spritefy-studio.yml` publishes the standalone Studio page to GitHub Pages after it is merged to `main`. Before the first deployment, set the repository's **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow publishes the Studio as the site home page; it does not expose the ComfyUI server or upload private images.
+
 ## Run the prototype
 
 No package installation or build step is required.
