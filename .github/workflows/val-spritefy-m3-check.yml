@@ -31,5 +31,17 @@ jobs:
           Path('/tmp/studio-inline.js').write_text('\n'.join(scripts), encoding='utf-8')
           PY
           node --check /tmp/studio-inline.js
-      - name: Validate ComfyUI workflow JSON
-        run: python3 -m json.tool workflows/val-spritefy-identity-transfer-api.json > /dev/null
+      - name: Validate ComfyUI workflow JSON and cloud wiring
+        run: |
+          python3 -m json.tool workflows/val-spritefy-identity-transfer-api.json > /dev/null
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          workflow = json.loads(Path('workflows/val-spritefy-identity-transfer-api.json').read_text())
+          assert workflow['71']['class_type'] == 'DWPreprocessor'
+          assert workflow['45']['inputs']['image'] == ['71', 0]
+          assert workflow['50']['inputs']['positive'] == ['45', 0]
+          assert workflow['50']['inputs']['negative'] == ['45', 1]
+          assert Path('render.yaml').exists()
+          print('Cloud DWPose wiring and Render blueprint present')
+          PY
