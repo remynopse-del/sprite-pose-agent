@@ -7,7 +7,8 @@ on:
       - feature/val-spritefy-best-animation-stack
     paths:
       - "studio.html"
-      - "animation-lab.html"\n      - "backgrounds.html"
+      - "animation-lab.html"
+      - "backgrounds.html"
       - ".github/workflows/deploy-val-spritefy-studio.yml"
   workflow_dispatch:
 
@@ -34,7 +35,8 @@ jobs:
         run: |
           mkdir -p _site
           cp studio.html _site/index.html
-          cp animation-lab.html _site/animation-lab.html\n          cp backgrounds.html _site/backgrounds.html
+          cp animation-lab.html _site/animation-lab.html
+          cp backgrounds.html _site/backgrounds.html
           touch _site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
