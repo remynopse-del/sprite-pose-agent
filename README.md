@@ -20,7 +20,7 @@ The Studio currently implements reference uploads, manual collage cropping, crop
 
 ## Animation Lab and Godot export
 
-Open [Animation Lab](animation-lab.html) to import a combined sprite sheet or multiple equal-sized directional strip PNGs, slice and preview frames, then export transparent PNGs, a Godot 4 `SpriteFrames.tres` resource, and a JSON manifest. It is a local browser tool and does not upload the imported sheet. See the [integrated animation stack guide](docs/VAL_SPRITEFY_INTEGRATED_ANIMATION_STACK.md) for optional upstream generators, licensing boundaries, and validation requirements.
+Open [Animation Lab](animation-lab.html) to import a combined sprite sheet or multiple equal-sized directional strip PNGs, slice and preview frames, then export transparent PNGs, a Godot 4 `SpriteFrames.tres` resource, and a JSON manifest. It is a local browser tool and does not upload the imported sheet. See the [integrated animation stack guide](docs/VAL_SPRITEFY_INTEGRATED_ANIMATION_STACK.md) for optional upstream generators, licensing boundaries, and validation requirements. See the [publishing checklist](docs/VAL_SPRITEFY_PUBLISHING.md) for the one-time GitHub Pages setting and the Render/RunPod setup required for AI generation.
 
 ## Everyday Life scene backgrounds
 
