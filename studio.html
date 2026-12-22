@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<title>Val Spritefy Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1219;--panel:#151d28;--panel2:#1b2633;--line:#2b3949;--text:#f3f6fa;--muted:#9baabd;--mint:#9fe1c8;--mint2:#173b32;--gold:#f0c879;--danger:#ef9a9a;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}
+.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:#111923;position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;letter-spacing:.02em}.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#a3e6ce,#4e9b82);display:grid;place-items:center;color:#10231d;font-size:18px}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.08em}
+.top-actions{display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);padding:7px 11px;border-radius:99px;color:var(--muted);font-size:12px}.pill.ready{color:var(--mint);border-color:#356451;background:#12271f}.pill.offline{color:#ef9a9a;border-color:#754343;background:#2b1919}
+.layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.sidebar{border-right:1px solid var(--line);padding:24px 14px;background:#101720}.side-label{font-size:10px;letter-spacing:.14em;color:#728196;font-weight:800;padding:0 12px;margin:8px 0 12px}.nav{display:flex;gap:11px;align-items:center;padding:11px 12px;border-radius:11px;color:var(--muted);margin:4px 0}.nav.active{background:#1d342e;color:var(--mint);font-weight:700}.nav .num{width:23px;height:23px;border-radius:8px;display:grid;place-items:center;background:#253242;font-size:11px}.nav.active .num{background:#2c5949;color:#d9ffed}
+.sidebar-note{margin:28px 5px 0;padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}.sidebar-note strong{display:block;color:var(--text);margin-bottom:4px}
+main{padding:28px clamp(16px,3vw,38px) 50px;min-width:0}.intro{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--mint);font-weight:800}h1{font-size:clamp(25px,3vw,36px);line-height:1.15;margin:5px 0 8px;letter-spacing:-.035em}.intro p{margin:0;color:var(--muted);max-width:700px}.help-link{color:var(--mint);font-size:12px;white-space:nowrap}
+.stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:24px 0}.step{padding:12px;border:1px solid var(--line);border-radius:12px;background:#111923;color:var(--muted);display:flex;gap:10px;align-items:center}.step.active{border-color:#4b8e75;background:#172c26;color:var(--text)}.step.done{color:var(--mint)}.step b{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#283546;font-size:12px}.step.active b{background:var(--mint);color:#11251d}.step span{font-size:12px;font-weight:700}
+.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.75fr);gap:16px;align-items:start}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;min-width:0}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.card h2{font-size:17px;margin:0 0 4px}.muted{color:var(--muted)}.tiny{font-size:12px}.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload{border:1px dashed #526477;background:#111923;border-radius:13px;padding:14px;min-width:0}.upload label{font-weight:750;display:block}.upload .muted{font-size:12px;min-height:36px;margin:3px 0 10px}.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:150px;border-radius:10px;background:#0c121a;border:1px solid #273444;padding:10px;position:relative;overflow:hidden}.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.drop .plus{font-size:25px;color:var(--mint)}.drop strong{font-size:12px}.drop small{color:var(--muted);font-size:11px}.drop img{max-width:100%;max-height:155px;object-fit:contain;display:none;margin-top:7px}.upload.loaded .drop img{display:block}.upload.loaded .drop .placeholder{display:none}
+.rules{margin-top:13px;padding:12px 14px;border-radius:11px;background:#29251b;border:1px solid #594a2c;color:#e8d8b5;font-size:12px}.rules strong{color:#ffe4a6}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.btn{border:1px solid var(--line);background:#263344;color:var(--text);padding:9px 13px;border-radius:10px;font-weight:700;font-size:12px}.btn.primary{background:var(--mint);color:#11241d;border-color:var(--mint)}.btn.ghost{background:transparent}.btn.warning{border-color:#65512b;color:#f2d69c;background:#2b261b}
+.canvas-wrap{border:1px solid var(--line);border-radius:13px;background-color:#0b1017;background-image:linear-gradient(45deg,#17212c 25%,transparent 25%),linear-gradient(-45deg,#17212c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#17212c 75%),linear-gradient(-45deg,transparent 75%,#17212c 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;overflow:hidden;min-height:240px;display:grid;place-items:center}
+#work{display:block;max-width:100%;max-height:56vh;width:auto;height:auto;touch-action:none}
+.canvas-empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.canvas-empty b{display:block;color:var(--text);font-size:14px;margin-bottom:5px}
+.crop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}.crop{background:#101720;border:1px solid var(--line);border-radius:11px;padding:8px;min-width:0}.crop canvas{display:block;width:100%;height:120px;object-fit:contain;background-color:#0b1017;background-image:linear-gradient(45deg,#202a36 25%,transparent 25%),linear-gradient(-45deg,#202a36 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#202a36 75%),linear-gradient(-45deg,transparent 75%,#202a36 75%);background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0}.crop input{width:100%;margin:7px 0;background:#0b121a;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px;font-size:11px}.crop button{width:100%;padding:6px;font-size:11px}
+.countline{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:12px}
+.status{padding:11px 13px;border-radius:10px;background:#101923;border:1px solid var(--line);color:var(--muted);font-size:12px;white-space:pre-wrap;margin-top:12px}
+.right-stack{display:grid;gap:14px}.reference-mini{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:9px}.thumb{width:52px;height:52px;display:grid;place-items:center;border-radius:8px;background:#0c1219;color:#8293a7;overflow:hidden;flex-shrink:0}.thumb img{width:100%;height:100%;object-fit:contain;display:none}.reference-mini.loaded .thumb img{display:block}.reference-mini.loaded .thumb span{display:none}.reference-mini strong{font-size:12px;display:block}.reference-mini small{font-size:11px;color:var(--muted)}
+.settings label{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin:14px 0 5px}.settings output{color:var(--mint);font-variant-numeric:tabular-nums}.settings input[type=range]{width:100%;accent-color:var(--mint)}.settings select{width:100%;background:#0d151e;border:1px solid var(--line);color:var(--text);padding:9px;border-radius:8px}
+.generated-preview{display:block;width:100%;max-height:280px;object-fit:contain;background:#0b1017;border:1px solid var(--line);border-radius:9px;margin-top:8px}.locked{border:1px solid #554a32;background:#242116;border-radius:10px;padding:11px;margin-top:14px;color:#e5d6b4;font-size:11px}.locked strong{display:block;color:#ffe3a1;margin-bottom:3px}
+.footer-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:18px}.footer-actions .muted{font-size:11px}
+@media(max-width:1000px){.workspace{grid-template-columns:1fr}.right-stack{grid-template-columns:1fr 1fr}.sidebar{width:190px}.layout{grid-template-columns:190px minmax(0,1fr)}}
+@media(max-width:700px){.topbar{padding:0 14px;height:58px}.layout{display:block}.sidebar{display:none}main{padding:18px 12px 35px}.intro{display:block}.help-link{display:inline-block;margin-top:9px}.stepbar{grid-template-columns:repeat(2,1fr)}.step{padding:9px}.upload-grid{grid-template-columns:1fr}.right-stack{grid-template-columns:1fr}.crop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-actions{align-items:stretch;flex-direction:column}.footer-actions .btn{width:100%}.top-actions .pill{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brandmark">V</div><div>VAL SPRITEFY<small>CHARACTER WORKSHOP</small></div></div>
+ <div class="top-actions"><a href="./backgrounds.html" style="color:var(--mint);font-size:12px;font-weight:700;text-decoration:none">Scene backgrounds ↗</a><a href="./animation-lab.html" style="color:var(--mint);font-size:12px;font-weight:700;text-decoration:none;margin-left:12px">Animation Lab ↗</a><span class="pill">Browser workspace</span><span class="pill ready">M3 · Local generation</span><span class="pill" id="backendStatus">Checking ComfyUI…</span></div>
+</header>
+<div class="layout">
+ <aside class="sidebar">
+  <div class="side-label">YOUR WORKFLOW</div>
+  <div class="nav active"><span class="num">1</span> References</div>
+  <div class="nav"><span class="num">2</span> Separate poses</div>
+  <div class="nav"><span class="num">3</span> Create sprites</div>
+  <div class="nav"><span class="num">4</span> Review & export</div>
+  <div class="sidebar-note"><strong>Simple rule</strong>Photo = who the person is.<br>Collage = what each sprite should look like.</div>
+ </aside>
+ <main>
+  <section class="intro">
+   <div><div class="eyebrow">Your character · one clear step at a time</div><h1>Turn a collage into a sprite set.</h1><p>Upload the person's photo and the finished-look collage. We'll separate the views first, then prepare them for consistent AI transformation and animation.</p></div>
+   <a class="help-link" href="#guide">How this works ↓</a>
+  </section>
+  <div class="stepbar">
+   <div class="step active"><b>1</b><span>Add references</span></div>
+   <div class="step"><b>2</b><span>Separate poses</span></div>
+   <div class="step"><b>3</b><span>Generate sprites</span></div>
+   <div class="step"><b>4</b><span>Review & export</span></div>
+  </div>
+  <div class="workspace">
+   <section class="card">
+    <div class="card-head"><div><h2>1. Add your two images</h2><div class="muted tiny">The two images have different jobs. Keep them separate.</div></div><span class="pill">Required</span></div>
+    <div class="upload-grid">
+     <div class="upload" id="collageBox"><label>Target collage</label><div class="muted">Sets the pose, clothes, body shape, view and art style.</div><div class="drop"><input id="collageFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="placeholder"><div class="plus">＋</div><strong>Choose collage image</strong><small>PNG, JPG or WEBP</small></div><img id="collagePreview" alt="Target collage preview"></div></div>
+     <div class="upload" id="identityBox"><label>Original identity photo</label><div class="muted">Guides the face, visible hair, skin tone and recognisable details.</div><div class="drop"><input id="identityFile" type="file" accept="image/png,image/jpeg,image/webp"><div class="placeholder"><div class="plus">＋</div><strong>Choose identity photo</strong><small>PNG, JPG or WEBP</small></div><img id="identityPreview" alt="Identity photo preview"></div></div>
+    </div>
+    <div class="rules"><strong>Keep these roles separate:</strong> the collage controls clothing and pose. The photo controls identity. For your current example, retain the black top, grey leggings and shoes from the collage — don't replace them with the jeans from the photo.</div>
+    <div class="card-head" style="margin-top:23px"><div><h2>2. Select each pose</h2><div class="muted tiny">Drag a box around one complete character in the collage.</div></div><span class="pill" id="imageSize">No collage yet</span></div>
+    <div class="actions"><button class="btn" id="auto" disabled>✧ Check transparency</button><button class="btn primary" id="add" disabled>Add selected pose</button><button class="btn ghost" id="undo" disabled>Undo last</button></div>
+    <div class="canvas-wrap" id="canvasWrap"><div class="canvas-empty" id="canvasEmpty"><b>Your collage preview appears here</b>Upload the collage, then drag around each pose.</div><canvas id="work" hidden></canvas></div>
+    <div class="muted tiny" id="coordinates" style="margin-top:8px">Tip: include the whole body and leave a little space around the outline.</div>
+    <div class="card-head" style="margin-top:23px"><div><h2>3. Check your separated poses</h2><div class="muted tiny">Rename a view or remove it if the crop is wrong.</div></div><span class="pill" id="countPill">0 / 6 views</span></div>
+    <div id="crops" class="crop-grid"></div>
+    <div class="countline"><span id="countText">No poses selected yet.</span><span>Suggested: 6 views</span></div>
+    <div class="status" id="status" role="status">Start by adding both reference images.</div>
+    <div class="footer-actions"><span class="muted">Your source images are used only in this browser preparation page.</span><button class="btn primary" id="exportAll" disabled>Export selected PNGs + manifest →</button></div>
+   </section>
+   <aside class="right-stack">
+    <section class="card">
+     <div class="card-head"><div><h2>Your reference guide</h2><div class="muted tiny">Quick check before moving forward.</div></div></div>
+     <div class="reference-mini" id="miniCollage"><div class="thumb"><span>＋</span><img id="miniCollageImg" alt=""></div><div><strong>Target collage</strong><small>Pose · clothes · silhouette · style</small></div></div>
+     <div class="reference-mini" id="miniIdentity"><div class="thumb"><span>＋</span><img id="miniIdentityImg" alt=""></div><div><strong>Identity photo</strong><small>Face · hair · complexion · identity</small></div></div>
+    </section>
+    <section class="card settings">
+     <div class="card-head"><div><h2>Generation preferences</h2><div class="muted tiny">These will be used in the next connected stage.</div></div><span class="pill">Preview</span></div>
+     <label for="identityStrength">Identity preservation <output id="identityOut">75%</output></label><input id="identityStrength" type="range" min="20" max="100" value="75">
+     <label for="poseStrength">Pose matching <output id="poseOut">90%</output></label><input id="poseStrength" type="range" min="20" max="100" value="90">
+     <label for="styleStrength">Collage style influence <output id="styleOut">70%</output></label><input id="styleStrength" type="range" min="20" max="100" value="70">
+     <label for="outputSize">Sprite output size</label><select id="outputSize"><option>256 px</option><option selected>512 px</option><option>768 px</option><option>1024 px</option></select>
+     <label for="transparentOutput"><span>Transparent PNG background</span><input id="transparentOutput" type="checkbox" checked></label><div class="locked"><strong>Cloud GPU generation</strong>Approved crops are sent to your secured cloud backend and a RunPod Serverless GPU worker. The collage controls pose, clothing and silhouette; your original photo guides identity. Generated images are returned for review.</div>
+    </section>
+    <section class="card" id="guide"><h2>How it works</h2><p class="muted tiny"><b>Step 1 — Add references.</b> Upload the collage and the original photo.</p><p class="muted tiny"><b>Step 2 — Separate poses.</b> Crop each view and approve the set.</p><p class="muted tiny"><b>Step 3 — Create sprites.</b> AI uses the photo for identity and the collage for the target appearance.</p><p class="muted tiny"><b>Step 4 — Review & export.</b> Compare likeness, fix details, then export transparent PNGs and animation sheets.</p></section>
+   </aside>
+  </div>
+ </main>
+</div>
+<script>
+const $=s=>document.querySelector(s),canvas=$('#work'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+async function checkGenerationBackend(){
+ const pill=document.querySelector("#backendStatus");
+ try{const response=await fetch("/api/health");const data=await response.json();if(!response.ok||data.provider!=="runpod")throw new Error("Cloud endpoint is not configured");pill.textContent="Cloud backend configured";pill.classList.add("ready");pill.classList.remove("offline")}
+ catch(error){pill.textContent="Cloud not configured";pill.classList.add("offline");pill.classList.remove("ready")}
+}
+let cloudAccessKey=sessionStorage.getItem("valSpritefyAccessKey")||"";
+function getCloudHeaders(){if(!cloudAccessKey){cloudAccessKey=prompt("Enter your Val Spritefy Studio access key (set in your hosting service environment):")||"";if(cloudAccessKey)sessionStorage.setItem("valSpritefyAccessKey",cloudAccessKey)}if(!cloudAccessKey)throw new Error("Cloud access key is required.");return {"Content-Type":"application/json","Authorization":"Bearer "+cloudAccessKey}}
+checkGenerationBackend();
+let collage=null,identityFile=null,selection=null,drag=null,crops=[],collageName='',identityName='';
+function say(t){$('#status').textContent=t}
+function load(file,preview,box,mini,callback){if(!file)return;const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{preview.src=url;mini.src=url;box.classList.add('loaded');mini.closest('.reference-mini').classList.add('loaded');callback(im,file.name)};im.src=url}
+$('#collageFile').addEventListener('change',e=>load(e.target.files[0],$('#collagePreview'),$('#collageBox'),$('#miniCollageImg'),(im,n)=>{collage=im;collageName=n;canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;canvas.hidden=false;$('#canvasEmpty').hidden=true;draw();$('#imageSize').textContent=im.naturalWidth+' × '+im.naturalHeight;$('#auto').disabled=false;$('#add').disabled=false;selection=null;crops=[];render();say('Collage loaded. Drag around one complete pose, then choose “Add selected pose”.');updateReadiness()}));
+$('#identityFile').addEventListener('change',e=>load(e.target.files[0],$('#identityPreview'),$('#identityBox'),$('#miniIdentityImg'),(im,n)=>{identityFile=e.target.files[0];identityName=n;say('Identity photo loaded. This image will guide identity, not clothing or pose.');updateReadiness()}));
+function updateReadiness(){const ok=!!collage&&!!identityFile;document.querySelector('.stepbar .step:nth-child(1)').classList.toggle('done',ok);if(ok)say('Both references are ready. Now separate and review the poses.')}
+function draw(){if(!collage)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(collage,0,0);if(selection){ctx.save();ctx.strokeStyle='#9fe1c8';ctx.lineWidth=Math.max(3,canvas.width/450);ctx.setLineDash([10,6]);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);ctx.restore()}}
+function point(e){const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(canvas.width,(e.clientX-r.left)*canvas.width/r.width)),y:Math.max(0,Math.min(canvas.height,(e.clientY-r.top)*canvas.height/r.height))}}
+canvas.addEventListener('pointerdown',e=>{if(!collage)return;canvas.setPointerCapture(e.pointerId);drag=point(e);selection={x:drag.x,y:drag.y,w:0,h:0};draw()});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);selection={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(p.x-drag.x),h:Math.abs(p.y-drag.y)};draw();$('#coordinates').textContent='Selected area: '+[selection.x,selection.y,selection.w,selection.h].map(Math.round).join(' · ')});
+canvas.addEventListener('pointerup',()=>{drag=null;$('#add').disabled=!(selection&&selection.w>5&&selection.h>5)});
+function addCrop(r,label){const c=document.createElement('canvas');c.width=Math.round(r.w);c.height=Math.round(r.h);c.getContext('2d').drawImage(collage,r.x,r.y,r.w,r.h,0,0,c.width,c.height);crops.push({canvas:c,label:label||'View '+(crops.length+1),rect:r});render()}
+$('#add').onclick=()=>{if(selection&&selection.w>5&&selection.h>5){addCrop(selection);selection=null;draw();$('#add').disabled=true;say('Pose added. Select the next pose, or review the views below.')}};
+$('#undo').onclick=()=>{crops.pop();render();say('Last pose removed.')};
+function render(){const root=$('#crops');root.innerHTML='';crops.forEach((p,i)=>{const box=document.createElement('div');box.className='crop';const cv=document.createElement('canvas');cv.width=p.canvas.width;cv.height=p.canvas.height;cv.getContext('2d').drawImage(p.canvas,0,0);const name=document.createElement('input');name.value=p.label;name.setAttribute('aria-label','Pose name');name.oninput=()=>p.label=name.value;const del=document.createElement('button');del.className='btn ghost';del.textContent='Remove view';del.onclick=()=>{crops.splice(i,1);render()};const gen=document.createElement("button");gen.className="btn primary";gen.textContent=p.generating?"Generating…":"Generate sprite";gen.disabled=!!p.generating;gen.onclick=()=>generateCrop(i);box.append(cv,name,del,gen);if(p.generating&&p.jobId){const cancel=document.createElement("button");cancel.className="btn warning";cancel.textContent="Cancel cloud job";cancel.onclick=()=>cancelCloudJob(i);box.append(cancel)}if(p.generatedUrl){const result=document.createElement("img");result.className="generated-preview";result.src=p.generatedUrl;result.alt="Generated sprite preview";const qa=document.createElement("div");qa.className="tiny muted";qa.textContent="Checking transparent edges…";result.onload=()=>{try{const test=document.createElement("canvas");test.width=result.naturalWidth;test.height=result.naturalHeight;const testCtx=test.getContext("2d",{willReadFrequently:true});testCtx.drawImage(result,0,0);const data=testCtx.getImageData(0,0,test.width,test.height).data;let transparent=false;for(let k=3;k<data.length;k+=64){if(data[k]<245){transparent=true;break}}qa.textContent=result.naturalWidth+" × "+result.naturalHeight+" · "+(transparent?"alpha transparency detected":"opaque background — check BiRefNet setup")}catch(e){qa.textContent="Transparency check unavailable"}};const save=document.createElement("a");save.className="btn";save.textContent="Download PNG";save.href=p.generatedUrl;save.download="val-spritefy-"+String(i+1).padStart(2,"0")+".png";box.append(result,qa,save)}root.append(box)});$('#countPill').textContent=crops.length+' / 6 views';$('#countText').textContent=crops.length?crops.length+' pose(s) selected. Review the crops before exporting.':'No poses selected yet.';$('#undo').disabled=!crops.length;$('#exportAll').disabled=!crops.length;document.querySelector('.stepbar .step:nth-child(2)').classList.toggle('done',crops.length>0)}
+$('#auto').onclick=()=>{
+ if(!collage)return;
+ const scale=Math.min(1,512/Math.max(collage.naturalWidth,collage.naturalHeight));
+ const sw=Math.max(1,Math.round(collage.naturalWidth*scale)),sh=Math.max(1,Math.round(collage.naturalHeight*scale));
+ const probe=document.createElement('canvas');probe.width=sw;probe.height=sh;const pctx=probe.getContext('2d',{willReadFrequently:true});pctx.drawImage(collage,0,0,sw,sh);
+ const pixels=pctx.getImageData(0,0,sw,sh).data,total=sw*sh,visited=new Uint8Array(total),stack=new Int32Array(total),components=[];
+ let transparent=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]<245)transparent++;
+ if(transparent<total*0.01){say('No useful transparent background was found. This collage has an opaque background, so use manual pose selection or remove the background first.');return}
+ for(let start=0;start<total;start++){if(visited[start]||pixels[start*4+3]<32)continue;let top=0;stack[top++]=start;visited[start]=1;let minX=sw,minY=sh,maxX=0,maxY=0,count=0;
+  while(top){const at=stack[--top],x=at%sw,y=Math.floor(at/sw);count++;if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=sw||ny>=sh)continue;const ni=ny*sw+nx;if(!visited[ni]&&pixels[ni*4+3]>=32){visited[ni]=1;stack[top++]=ni}}
+  }
+  if(count>=Math.max(24,total*0.0008)&&(maxX-minX)>=5&&(maxY-minY)>=8)components.push({x:minX,y:minY,w:maxX-minX+1,h:maxY-minY+1,count});
+ }
+ if(!components.length){say('Transparent pixels were detected, but no character-sized components were found. Use manual pose selection.');return}
+ components.sort((a,b)=>a.y-b.y||a.x-b.x);
+ const groups=[];for(const box of components){let match=groups.find(g=>box.x<=g.x+g.w+8&&box.x+box.w+8>=g.x&&box.y<=g.y+g.h+8&&box.y+box.h+8>=g.y);if(match){const right=Math.max(match.x+match.w,box.x+box.w),bottom=Math.max(match.y+match.h,box.y+box.h);match.x=Math.min(match.x,box.x);match.y=Math.min(match.y,box.y);match.w=right-match.x;match.h=bottom-match.y;match.count+=box.count}else groups.push({...box})}
+ const usable=groups.filter(g=>g.w*g.h>=Math.max(100,total*0.002)).sort((a,b)=>a.y-b.y||a.x-b.x).slice(0,6);
+ if(!usable.length){say('Could not identify complete sprite regions. Use manual pose selection.');return}
+ crops=[];for(let i=0;i<usable.length;i++){const b=usable[i],pad=4;const x=Math.max(0,Math.floor((b.x-pad)/scale)),y=Math.max(0,Math.floor((b.y-pad)/scale));const right=Math.min(collage.naturalWidth,Math.ceil((b.x+b.w+pad)/scale)),bottom=Math.min(collage.naturalHeight,Math.ceil((b.y+b.h+pad)/scale));addCrop({x,y,w:right-x,h:bottom-y},'Auto view '+(i+1))}
+ render();say('Found '+usable.length+' transparent character region(s). Review every crop; merge or recrop any separated limbs before cloud generation.');
+};
+$('#exportAll').onclick=()=>{if(!crops.length)return;crops.forEach((p,i)=>{const a=document.createElement('a');a.href=p.canvas.toDataURL('image/png');a.download='val-spritefy-'+String(i+1).padStart(2,'0')+'-'+p.label.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';a.click()});const manifest={project:'Val Spritefy Studio',stage:'M4-cloud-generation',collage:collageName,identityPhoto:identityName,identityRole:'identity only',collageRole:'pose clothing silhouette and style authority',preferences:{identityStrength:Number($('#identityStrength').value),poseStrength:Number($('#poseStrength').value),styleStrength:Number($('#styleStrength').value),outputSize:$('#outputSize').value},poses:crops.map((p,i)=>({index:i+1,label:p.label,crop:p.rect,width:p.canvas.width,height:p.canvas.height,approval:'reviewed-for-export'})),generationConnected:true,generationMode:'RunPod-Serverless-cloud',transparentOutput:document.querySelector("#transparentOutput").checked,generatedViews:crops.filter(p=>p.generatedUrl).map(p=>({label:p.label,jobId:p.jobId,seed:p.seed}))};const blob=new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='val-spritefy-manifest.json';a.click();URL.revokeObjectURL(url);say('Exported '+crops.length+' source crop(s) and the JSON manifest. Download generated sprite PNGs from their individual result cards.')};
+[['identityStrength','identityOut'],['poseStrength','poseOut'],['styleStrength','styleOut']].forEach(([id,out])=>$('#'+id).addEventListener('input',e=>$('#'+out).textContent=e.target.value+'%'));
+async function fileToDataUrl(file){const raw=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=raw});const scale=Math.min(1,1024/Math.max(image.naturalWidth,image.naturalHeight));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);return canvas.toDataURL("image/jpeg",0.9)}
+async function generateCrop(index){
+ const item=crops[index];if(!item||!identityFile){say("Add the original identity photo before generating.");return}
+ item.generating=true;render();say("Uploading this crop and identity reference to the cloud GPU…");
+ try{
+  const square=document.createElement("canvas");square.width=1024;square.height=1024;const squareContext=square.getContext("2d");const scale=Math.min(880/item.canvas.width,880/item.canvas.height);const drawWidth=item.canvas.width*scale;const drawHeight=item.canvas.height*scale;squareContext.drawImage(item.canvas,(1024-drawWidth)/2,(1024-drawHeight)/2,drawWidth,drawHeight);const targetCrop=square.toDataURL("image/png");const identityPhoto=await fileToDataUrl(identityFile);
+  const response=await fetch("/api/val-spritefy/jobs",{method:"POST",headers:getCloudHeaders(),body:JSON.stringify({targetCrop,identityPhoto,identityStrength:Number($("#identityStrength").value),poseStrength:Number($("#poseStrength").value),styleStrength:Number($("#styleStrength").value),transparentOutput:$("#transparentOutput").checked,outputSize:Number($("#outputSize").value.replace(/[^0-9]/g,""))})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Cloud job could not be queued");
+  item.jobId=data.jobId;item.seed=data.seed;item.generating=true;render();say("Cloud job queued: "+data.jobId+". Waiting for GPU worker…");
+  await pollCloudJob(index,data.jobId);
+ }catch(error){item.generating=false;render();say("Cloud generation failed: "+error.message)}
+}
+async function cancelCloudJob(index){const item=crops[index];if(!item?.jobId)return;try{const response=await fetch("/api/val-spritefy/jobs/"+encodeURIComponent(item.jobId),{method:"DELETE",headers:getCloudHeaders()});if(!response.ok)throw new Error("Cloud cancellation request failed");item.generating=false;render();say("Cancellation requested for cloud job "+item.jobId)}catch(error){say("Could not cancel cloud job: "+error.message)}}
+async function pollCloudJob(index,jobId){
+ const item=crops[index];if(!item)return;
+ try{const response=await fetch("/api/val-spritefy/jobs/"+encodeURIComponent(jobId),{headers:getCloudHeaders()});const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not read cloud job status");
+  if(data.status==="COMPLETED"){item.generatedUrl=data.image;item.generating=false;render();say("Cloud sprite ready for review. Job "+jobId+" · seed "+item.seed+". Check identity, pose, clothing and transparent edges.");return}
+  if(["FAILED","CANCELLED","TIMED_OUT"].includes(data.status)){item.generating=false;render();say("Cloud job "+data.status.toLowerCase()+": "+(data.error||"No output returned."));return}
+  say("Cloud GPU: "+data.status+". Job "+jobId+" is still running…");setTimeout(()=>pollCloudJob(index,jobId),4000);
+ }catch(error){item.generating=false;render();say("Could not retrieve cloud job: "+error.message)}
+}
+</script>
+</body>
+</html>

@@ -6,6 +6,32 @@ A web-based foundation for turning one supplied character image into coherent an
 
 The first prototype focuses on the core workflow: upload a character, choose an animation template, adjust its canonical skeletons over the reference, preview timing, and export a sprite sheet plus structured metadata. The initial library includes idle, walk, run, jump, crouch, crawl, hurt, death, and get-up sequences. Prop-heavy and multi-character WW1 motion will arrive later as richer optional pose packs.
 
+## Val Spritefy collage preparation (new)
+
+Open [`val-spritefy.html`](val-spritefy.html) to prepare a multi-view collage and a separate identity photograph. The tool supports manual pose crops and a basic alpha-connected-component proposal when the collage already has transparency. It exports individual PNG crops and a JSON crop manifest. Review all detected components: alpha fragments can produce extra crops, and overlapping silhouettes still need manual handling.
+
+This is the first preparation milestone only. It does not yet run identity-preserving AI transformation, cloud GPU jobs, or automated likeness scoring. The next step is to connect the approved crops to an authenticated ComfyUI worker and add a visual likeness-review/correction screen.
+
+## Val Spritefy Studio interface
+
+Open [`studio.html`](studio.html) for the guided collage-to-sprite preparation workspace. The interface uses a four-step flow — references, pose separation, sprite creation, and review/export — with plain-language explanations of which reference controls identity and which controls clothing and pose. It is designed as a simplified creator-facing interface, using the task-based flow found in sprite-generation products and the simplified-controls approach of ComfyUI App Mode.
+
+The Studio currently implements reference uploads, manual collage cropping, crop review/renaming/removal, PNG crop export, and a JSON manifest. The generation sliders are illustrative settings only; they are not wired to the ComfyUI endpoint yet. The transparency check explains when manual cropping is required; it does not perform automatic segmentation. Do not treat this UI milestone as an operational AI generator or cloud service.
+
+## Animation Lab and Godot export
+
+Open [Animation Lab](animation-lab.html) to import a combined sprite sheet or multiple equal-sized directional strip PNGs, slice and preview frames, then export transparent PNGs, a Godot 4 `SpriteFrames.tres` resource, and a JSON manifest. It is a local browser tool and does not upload the imported sheet. See the [integrated animation stack guide](docs/VAL_SPRITEFY_INTEGRATED_ANIMATION_STACK.md) for optional upstream generators, licensing boundaries, and validation requirements. See the [publishing checklist](docs/VAL_SPRITEFY_PUBLISHING.md) for the one-time GitHub Pages setting and the Render/RunPod setup required for AI generation.
+
+## Everyday Life scene backgrounds
+
+Open [backgrounds.html](backgrounds.html) to load your locally extracted Everyday Life Backgrounds pack, browse the 200 locations with day/sunset/night variants, choose native/720p/1080p artwork, and preview a Spritefy PNG over a selected scene. The page works locally in the browser; it does not upload background artwork or character images to GitHub or the cloud. Select the pack's 01_Backgrounds/Backgrounds folder in the folder picker. See [the asset-use and setup notes](docs/EVERYDAY_LIFE_BACKGROUNDS.md).
+
+**Important licence boundary:** do not commit the supplied background PNGs or redistribute them as a standalone pack in this public repository. Keep the downloaded pack locally and bundle its artwork only inside a finished game/project in accordance with the supplied licence.
+
+## Browser deployment
+
+A GitHub Actions workflow at `.github/workflows/deploy-val-spritefy-studio.yml` publishes the standalone Studio page to GitHub Pages after it is merged to `main`. Before the first deployment, set the repository's **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow publishes the Studio as the site home page; it does not expose the ComfyUI server or upload private images.
+
 ## Run the prototype
 
 No package installation or build step is required.
@@ -33,6 +59,14 @@ The optional **Pixel Snapper finish** quantizes each completed frame to a select
 The final stage scales every frame to an exact square Unity sprite size: 16, 32, 64, 128, or 256 pixels. Generation remains high resolution for anatomy and equipment construction. Pixel-finished frames use nearest-neighbour reduction; illustrated frames use Lanczos reduction. Detailed full-body characters are best developed at 128 or 256 pixels before testing smaller silhouettes.
 
 Rendered images are retained against their frame for the current browser session, appear as timeline thumbnails, and replace pose guides in sprite-sheet export. **Render all missing frames** processes the remainder of the sequence one at a time.
+
+## Val Spritefy Studio (cloud GPU)
+
+M4 adds an authenticated RunPod Serverless job adapter and a Render Blueprint for the browser Studio backend. See [the cloud deployment guide](docs/VAL_SPRITEFY_M4_CLOUD_DEPLOYMENT.md) before deploying. The cloud service is not live until the RunPod endpoint and Render environment secrets have been configured in your accounts.
+
+## Val Spritefy Studio (local generation)
+
+Open `studio.html` through the local Node server at `http://127.0.0.1:4173/studio.html` after starting `node server.mjs` and a configured local ComfyUI instance. Each approved crop can be generated using the crop as the image-to-image source and the separate identity photo through IP-Adapter. See [the M3 local generation guide](docs/VAL_SPRITEFY_M3_LOCAL_GENERATION.md) for requirements and limitations. GitHub Pages serves only the static interface; it does not host the generation API.
 
 ## Sprite Sheet Lab
 

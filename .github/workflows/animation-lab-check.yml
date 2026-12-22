@@ -1,0 +1,55 @@
+name: Animation Lab browser and export tests
+
+on:
+  push:
+    branches:
+      - main
+      - feature/val-spritefy-best-animation-stack
+    paths:
+      - "animation-lab.html"
+      - "server.mjs"
+      - "workflows/val-spritefy-identity-transfer-api.json"
+      - "tests/animation-lab-smoke.mjs"
+      - ".github/workflows/animation-lab-check.yml"
+
+concurrency:
+  group: animation-lab-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate backend JavaScript and ComfyUI workflow
+        run: |
+          node --check server.mjs
+          python3 -m json.tool workflows/val-spritefy-identity-transfer-api.json > /dev/null
+      - name: Smoke-test secured backend routes
+        run: |
+          HOST=127.0.0.1 PORT=4180 RENDER=1 node server.mjs > /tmp/spritefy-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4180/api/health > /tmp/health.json; then break; fi
+            sleep 1
+          done
+          python3 - <<'PY'
+          import json
+          data = json.load(open('/tmp/health.json'))
+          assert data['ok'] is True
+          assert data['provider'] == 'not-configured'
+          assert data['accessProtection'] is False
+          PY
+          code=$(curl -sS -o /tmp/unauthorized.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:4180/api/val-spritefy/jobs)
+          test "$code" = "401"
+          curl -fsS http://127.0.0.1:4180/ | grep -q "Val Spritefy Studio"
+      - name: Install browser test dependencies
+        run: npm install --no-save playwright adm-zip
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test browser import, animation preview and Godot export
+        run: node tests/animation-lab-smoke.mjs
