@@ -49,9 +49,10 @@ try {
     });
   }
   await page.locator("#sheetFile").setInputFiles(strips);
+  await page.waitForFunction(() => document.querySelector("#status").textContent.includes("Combined 8 directional strips"));
   await page.locator("#slice").click();
   await page.waitForFunction(() => document.querySelectorAll("#frames .frame").length === 64);
-  assert.match(await page.locator("#status").textContent(), /Combined 8 directional strips/);
+  assert.match(await page.locator("#status").textContent(), /Sliced 64 frames into 8 animations/);
   const stripExport = await exportAndInspect(page, "strips");
   assert.deepEqual(pageErrors, [], "browser must not report uncaught JavaScript errors");
   console.log(JSON.stringify({ result: "PASS", combinedExport, stripExport, pageErrors }, null, 2));
