@@ -1,4 +1,4 @@
-name: Animation Lab syntax check
+name: Animation Lab browser and export tests
 
 on:
   push:
@@ -6,29 +6,25 @@ on:
       - feature/val-spritefy-best-animation-stack
     paths:
       - "animation-lab.html"
+      - "tests/animation-lab-smoke.mjs"
       - ".github/workflows/animation-lab-check.yml"
   pull_request:
     paths:
       - "animation-lab.html"
+      - "tests/animation-lab-smoke.mjs"
       - ".github/workflows/animation-lab-check.yml"
 
 jobs:
-  browser-script:
+  browser-smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Extract and syntax-check Animation Lab JavaScript
-        run: |
-          python - <<'PY'
-          import re
-          from pathlib import Path
-          html = Path("animation-lab.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script>([\s\S]*?)</script>", html, flags=re.I)
-          if len(scripts) != 1:
-              raise SystemExit(f"Expected one inline script, found {len(scripts)}")
-          Path("/tmp/animation-lab.js").write_text(scripts[0], encoding="utf-8")
-          PY
-          node --check /tmp/animation-lab.js
+      - name: Install browser test dependencies
+        run: npm install --no-save playwright adm-zip
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test browser import, animation preview and Godot export
+        run: node tests/animation-lab-smoke.mjs
