@@ -100,7 +100,7 @@ async function exportAndInspect(page, label) {
   assert.ok(manifest.animations.every(animation => animation.frame_count === 8));
   const resource = zip.readAsText("SpritefyExport/SpriteFrames.tres");
   assert.match(resource, /type="SpriteFrames"/);
-  assert.match(resource, /name="walk_south"/);
+  assert.match(resource, /name: &"walk_south"/);
   const scene = zip.readAsText("SpritefyExport/SpritefyCharacter.tscn");
   assert.match(scene, /type="AnimatedSprite2D"/);
   const script = zip.readAsText("SpritefyExport/spritefy_character.gd");
