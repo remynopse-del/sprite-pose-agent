@@ -34,10 +34,11 @@ The projects have different runtimes and licences. Sprute is a CUDA/Python gener
 
 ## Acceptance checklist
 
+- [ ] Run `tests/animation-lab-smoke.mjs` in Chromium through GitHub Actions; it tests a combined sheet, multiple direction strips, mobile layout, playback and ZIP contents.
 - [ ] Open `animation-lab.html` in a current desktop and mobile browser.
 - [ ] Import a single combined sheet and preview every row.
 - [ ] Import multiple equal-sized directional strips and verify row order.
 - [ ] Export ZIP and verify PNG alpha and frame dimensions.
-- [ ] Open `SpriteFrames.tres` in the project's Godot 4 version.
+- [ ] Open `SpritefyCharacter.tscn` and `SpriteFrames.tres` in the project's Godot 4 version.
 - [ ] Assign it to AnimatedSprite2D and verify row animations, FPS and looping.
 - [ ] Test the final export in the target game scene on desktop and Android.
