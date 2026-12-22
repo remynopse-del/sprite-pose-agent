@@ -5,7 +5,8 @@ on:
     branches:
       - main
     paths:
-      - "studio.html"\n      - "animation-lab.html"
+      - "studio.html"
+      - "animation-lab.html"
       - ".github/workflows/deploy-val-spritefy-studio.yml"
   workflow_dispatch:
 
@@ -27,7 +28,8 @@ jobs:
       - name: Prepare standalone Studio site
         run: |
           mkdir -p _site
-          cp studio.html _site/index.html\n          cp animation-lab.html _site/animation-lab.html
+          cp studio.html _site/index.html
+          cp animation-lab.html _site/animation-lab.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
