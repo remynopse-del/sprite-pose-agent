@@ -1,18 +1,10 @@
 name: Animation Lab browser and export tests
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "animation-lab.html"
-      - "server.mjs"
-      - "workflows/val-spritefy-identity-transfer-api.json"
-      - "tests/animation-lab-smoke.mjs"
-      - ".github/workflows/animation-lab-check.yml"
   push:
     branches:
       - main
+      - feature/val-spritefy-best-animation-stack
     paths:
       - "animation-lab.html"
       - "server.mjs"
