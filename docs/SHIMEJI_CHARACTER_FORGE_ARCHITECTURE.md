@@ -1,6 +1,6 @@
 # Shimeji Character Forge — Integration Architecture
 
-Status: identity workspace, rig editor, part-mask editor, original-pixel layer exporter and rigid-layer preview prototypes. Full skeletal animation and Shimeji export remain pending.
+Status: identity workspace, rig editor, part-mask editor, original-pixel layer exporter and hierarchical rigid-part preview prototypes. Full limb articulation, animation timeline and Shimeji export remain pending.
 
 ## Non-negotiable product rule: preserve reference identity
 
@@ -111,7 +111,7 @@ Before copying or bundling code/assets, inspect the exact repository licence, tr
 
 M1 — Foundation: identity profile schema, import flow, master design approval, reference viewer and Android-responsive UI. Prototype present in `shimeji-forge.html`.
 M2 — Master character and rig authoring: identity workspace is present; `rig-editor.html` loads an approved master image, provides a draggable 17-joint humanoid pivot template, and exports a normalised-coordinate JSON rig manifest. `part-mask-editor.html` adds manually drawn polygon masks for face, hair, torso, arms, legs and accessories, with the face locked as protected and JSON import/export. `layer-exporter.html` now consumes the mask JSON and matching source image to extract full-canvas transparent PNG layers directly from the original pixels, plus a layer manifest with overlap order and face protection. It does not redraw/recolour the source. Polygon clipping is still approximate at boundaries; semantic pixel segmentation, hidden-pixel reconstruction, pivot calibration, deformation, animation, editable Shimeji conversion and versioned approval remain pending.
-M3 — Part extraction and preview: `layer-exporter.html` extracts each polygon region into a transparent full-canvas PNG from the approved source pixels. `rig-preview.html` loads the layer manifest, PNGs and `shimeji-forge-rig/1` JSON, composites by layer order, applies per-layer rigid rotation/translation around mapped joints, and exports a PNG plus `shimeji-forge-pose/1` pose JSON. This is a deterministic rigid-layer preview only; it does not bend limbs, reconstruct hidden pixels, interpolate a timeline or export Shimeji packs.
+M3 — Part extraction and hierarchical preview: `layer-exporter.html` extracts each polygon region into a transparent full-canvas PNG from the approved source pixels. `rig-preview.html` loads the layer manifest, PNGs and `shimeji-forge-rig/1` JSON, validates the bone tree, computes world transforms from joint-local rotations/offsets through parent-child connections, and attaches each layer to a selectable joint. The face is locked to the head joint and receives no independent transform. It exports a composite PNG and `shimeji-forge-pose/2` hierarchical pose JSON. This remains a rigid-part preview; a single arm/leg mask cannot bend at its elbow/knee, and hidden-pixel reconstruction, mesh deformation, timeline interpolation and Shimeji ZIP export remain pending.
 M4 — First animations: idle, blink, walk, run, jump, fall, land; original-art rig rendering; per-frame QA.
 M5 — Extended library: climb, sit, sleep, wave, drag/pickup and social/prop interactions.
 M6 — Quality gate: automated likeness/proportion checks, alpha/sheet lint, manual review and reproducible reports.
