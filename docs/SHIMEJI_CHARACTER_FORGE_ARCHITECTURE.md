@@ -1,6 +1,6 @@
 # Shimeji Character Forge — Integration Architecture
 
-Status: foundation specification; implementation and end-to-end validation are still pending.
+Status: foundation plus two local-only browser prototypes. End-to-end animation and Shimeji export remain pending.
 
 ## Non-negotiable product rule: preserve reference identity
 
@@ -109,8 +109,8 @@ Before copying or bundling code/assets, inspect the exact repository licence, tr
 
 ## Milestones and acceptance criteria
 
-M1 — Foundation: identity profile schema, import flow, master design approval, reference viewer and Android-responsive UI.
-M2 — Master character: segmentation, proportion sheet, protected face, editable Shimeji conversion and versioned approval.
+M1 — Foundation: identity profile schema, import flow, master design approval, reference viewer and Android-responsive UI. Prototype present in `shimeji-forge.html`.
+M2 — Master character and rig authoring: identity workspace is present; `rig-editor.html` now loads an approved master image, provides a draggable 17-joint humanoid pivot template, and exports a normalised-coordinate JSON rig manifest. Part segmentation, protected face masks, editable Shimeji conversion and versioned approval are still pending.
 M3 — Rig editor: body-part masks, joints, anchors, overlap ordering, stable pivots and live preview.
 M4 — First animations: idle, blink, walk, run, jump, fall, land; original-art rig rendering; per-frame QA.
 M5 — Extended library: climb, sit, sleep, wave, drag/pickup and social/prop interactions.
