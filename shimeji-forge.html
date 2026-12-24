@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171923">
+<title>Shimeji Character Forge — Identity Workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#11131a;--panel:#1b1f2b;--line:#343a4b;--text:#f4f5f8;--muted:#aab1c2;--accent:#8b9cff;--good:#70d6a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:#171923;position:sticky;top:0;z-index:2}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}.sub,.hint{color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:auto;padding:16px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+button,.filebtn{border:1px solid #6874a8;background:#303958;color:white;border-radius:10px;padding:11px 14px;font:inherit;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.secondary{background:#252a38;border-color:var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+input[type=text],textarea{width:100%;background:#11141d;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);font:inherit}
+textarea{min-height:72px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.stage{min-height:230px;border:1px dashed #586078;border-radius:10px;display:grid;place-items:center;background:#11141d;overflow:hidden}
+.stage img{max-width:100%;max-height:460px;object-fit:contain;display:block}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+.ref-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.ref-list img{width:62px;height:62px;object-fit:cover;border-radius:8px;border:2px solid transparent}
+.ref-list img.active{border-color:var(--accent)}
+.range-row{display:grid;grid-template-columns:1fr 52px;gap:12px;align-items:center;margin:11px 0}
+.range-row input{width:100%;accent-color:var(--accent)}output{text-align:right;font-variant-numeric:tabular-nums}
+.callout{border-left:3px solid var(--good);padding:10px 12px;background:#17251f;border-radius:6px;font-size:13px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.status{min-height:20px;color:var(--good);font-size:13px;margin-top:8px}
+small{color:var(--muted)}
+@media(min-width:760px){main{padding:22px}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>Shimeji Character Forge</h1><div class="sub">Milestone 1 · Identity-first reference workspace · Local-only prototype</div></header>
+<main>
+<section class="callout"><strong>Identity lock:</strong> the reference face and body proportions are the source of truth. This workspace never edits or overwrites the original image. Do not generate animation frames until the master Shimeji design has been reviewed and approved.</section>
+<div class="grid">
+<section class="card">
+<h2>1. Reference images</h2>
+<p class="hint">Add a clear full-body image and, if available, separate face or side/back views. Images stay in this browser tab; nothing is uploaded.</p>
+<label class="filebtn" for="refs">Choose reference photos</label><input id="refs" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+<div id="stage" class="stage"><div class="empty">No reference loaded yet</div></div>
+<div id="refList" class="ref-list"></div>
+<div class="actions"><button id="remove" class="secondary" disabled>Remove selected</button><button id="clear" class="secondary" disabled>Clear all</button></div>
+</section>
+<section class="card">
+<h2>2. Identity profile</h2>
+<p class="hint">Record what must remain recognisable. These notes become part of the character's permanent generation brief.</p>
+<label for="name">Character label</label><input id="name" type="text" placeholder="Character name or identifier">
+<label for="face">Face identity — highest priority</label><textarea id="face" placeholder="Face shape, eye shape/spacing, brows, nose, mouth, jaw, freckles, marks..."></textarea>
+<label for="hair">Hair and head shape</label><textarea id="hair" placeholder="Hairline, hairstyle, length, silhouette, colour, head shape..."></textarea>
+<label for="body">Body proportions and silhouette</label><textarea id="body" placeholder="Head-to-body ratio, shoulders, torso, waist/hips, limb length and thickness..."></textarea>
+<label for="clothes">Clothing and distinguishing details</label><textarea id="clothes" placeholder="Exact outfit, colours, patterns, accessories, distinctive details..."></textarea>
+<label for="unknowns">Unknown or hidden details (do not invent)</label><textarea id="unknowns" placeholder="Back of hair not visible, hidden shoes, unseen side of clothing..."></textarea>
+</section>
+</div>
+<section class="card wide">
+<h2>3. Proportion guide</h2>
+<p class="hint">Starting measurements for the approved Shimeji master. Adjust only after comparing the stylised master beside the original reference. These values are a guide, not automatic measurements from the photo.</p>
+<div class="grid">
+<div id="ranges"></div><div>
+<label for="style">Shimeji adaptation notes</label><textarea id="style" placeholder="Describe the desired Shimeji/chibi adaptation while retaining the person's face and silhouette..."></textarea>
+<label for="approval">Master design approval</label>
+<select id="approval" style="width:100%;padding:11px;background:#11141d;color:white;border:1px solid var(--line);border-radius:9px">
+<option value="not-reviewed">Not reviewed</option><option value="needs-changes">Needs changes</option><option value="approved">Approved — identity matches reference</option>
+</select>
+<p class="hint">Approval is deliberately manual. This prototype does not claim to measure facial identity automatically.</p>
+</div>
+</div>
+<div class="actions"><button id="export">Export identity profile JSON</button><button id="save" class="secondary">Save draft in this browser</button><button id="load" class="secondary">Load saved draft</button></div>
+<div id="status" class="status" role="status"></div>
+</section>
+<section class="card wide">
+<h2>4. Next pipeline stages</h2>
+<div class="hint">Not yet implemented in this prototype: automated face/body landmark extraction, semantic part segmentation, rig painting, protected-face animation rendering, per-frame likeness scoring, Shimeji XML generation and ZIP export. The approved identity profile is the input contract for those stages.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let refs=[],selected=0;
+const measurements=[
+["Head-to-body ratio",35,10,60],["Shoulder width",50,10,100],["Torso length",50,10,100],["Hip width",45,10,100],["Arm length",50,10,100],["Leg length",65,10,120],["Head width",45,10,100]
+];
+measurements.forEach(([label,value,min,max],i)=>{
+ const row=document.createElement("div");row.className="range-row";
+ const wrap=document.createElement("div");const l=document.createElement("label");l.textContent=label;const input=document.createElement("input");input.type="range";input.min=min;input.max=max;input.value=value;input.id="m"+i;
+ const out=document.createElement("output");out.id="o"+i;out.textContent=value;
+ input.addEventListener("input",()=>out.textContent=input.value);wrap.append(l,input);row.append(wrap,out);$("ranges").append(row);
+});
+function render(){const stage=$("stage"),list=$("refList");list.innerHTML="";
+ if(!refs.length){stage.innerHTML='<div class="empty">No reference loaded yet</div>';$("remove").disabled=$("clear").disabled=true;return}
+ const img=document.createElement("img");img.src=refs[selected].url;img.alt="Selected original reference";stage.replaceChildren(img);
+ refs.forEach((r,i)=>{const thumb=document.createElement("img");thumb.src=r.url;thumb.alt="Reference "+(i+1);thumb.className=i===selected?"active":"";thumb.title=r.name;thumb.addEventListener("click",()=>{selected=i;render()});list.append(thumb)});
+ $("remove").disabled=$("clear").disabled=false;
+}
+$("refs").addEventListener("change",e=>{for(const file of e.target.files){if(!file.type.startsWith("image/"))continue;refs.push({name:file.name,url:URL.createObjectURL(file),fileType:file.type})}selected=Math.max(0,refs.length-1);render();e.target.value=""});
+$("remove").onclick=()=>{if(!refs.length)return;URL.revokeObjectURL(refs[selected].url);refs.splice(selected,1);selected=Math.max(0,selected-1);render()};
+$("clear").onclick=()=>{refs.forEach(r=>URL.revokeObjectURL(r.url));refs=[];selected=0;render()};
+function profile(){const fields=["name","face","hair","body","clothes","unknowns","style","approval"];const p={schema:"shimeji-character-identity/1",createdAt:new Date().toISOString(),principle:"Preserve the reference identity. Face and body proportions outrank animation quantity and generation speed.",references:refs.map(r=>({filename:r.name,mimeType:r.fileType})),identity:{},proportions:{},adaptation:{},approval:$("approval").value};
+ fields.forEach(id=>{if(["style","approval"].includes(id))p.adaptation[id]=$ (id).value;else p.identity[id]=$ (id).value});
+ measurements.forEach(([label],i)=>p.proportions[label]=$("m"+i).value);return p}
+$("export").onclick=()=>{const data=JSON.stringify(profile(),null,2);const a=document.createElement("a");const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.href=url;a.download="shimeji-identity-profile.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="Identity profile exported. Reference image files are listed by name; include the original images separately in the project."};
+$("save").onclick=()=>{localStorage.setItem("shimeji-forge-draft",JSON.stringify(profile()));$("status").textContent="Draft profile saved in this browser. Reference image bytes are not included; keep the originals separately."};
+$("load").onclick=()=>{const raw=localStorage.getItem("shimeji-forge-draft");if(!raw){$("status").textContent="No saved draft found.";return}const p=JSON.parse(raw);Object.entries(p.identity||{}).forEach(([k,v])=>{if($(k))$(k).value=v});$("style").value=p.adaptation?.style||"";$("approval").value=p.approval||"not-reviewed";measurements.forEach(([label],i)=>{if(p.proportions?.[label]){$("m"+i).value=p.proportions[label];$("o"+i).textContent=p.proportions[label]}});$("status").textContent="Draft profile loaded. Re-add the original reference photos for visual comparison."};
+</script>
+</body></html>
