@@ -47,13 +47,14 @@ function analyzeLayerOverlaps(){
 if(!loaded)return;
 const status=$("overlapStatus"),results=$("overlapResults");
 status.textContent="Scanning source-aligned alpha masks…";results.replaceChildren();
-const ids=manifest.layers.map(l=>l.id),scratch=document.createElement("canvas");scratch.width=w;scratch.height=h;
+const ids=manifest.layers.map(l=>l.id),step=Math.max(1,Math.ceil(Math.sqrt((w*h)/500000))),sw=Math.ceil(w/step),sh=Math.ceil(h/step),scratch=document.createElement("canvas");
+scratch.width=sw;scratch.height=sh;
 const sctx=scratch.getContext("2d",{willReadFrequently:true}),masks=new Map();
 try{
-for(const id of ids){sctx.clearRect(0,0,w,h);sctx.drawImage(images.get(id),0,0,w,h);const data=sctx.getImageData(0,0,w,h).data;const bits=new Uint8Array(w*h);for(let p=0,q=3;p<bits.length;p++,q+=4)bits[p]=data[q]>0?1:0;masks.set(id,bits)}
-const counts=new Map();let overlapPixels=0,step=Math.max(1,Math.floor(Math.sqrt((w*h)/500000)));
-for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const p=y*w+x,active=[];for(const id of ids)if(masks.get(id)[p])active.push(id);if(active.length>1){overlapPixels++;for(let a=0;a<active.length;a++)for(let b=a+1;b<active.length;b++){const key=active[a]+" + "+active[b];counts.set(key,(counts.get(key)||0)+1)}}}
-const pairs=[...counts.entries()].sort((a,b)=>b[1]-a[1]);status.textContent="Sampled "+Math.ceil(w/step)*Math.ceil(h/step).toLocaleString()+" source positions; "+overlapPixels.toLocaleString()+" sampled positions contain multiple layers. Sampling stride: "+step+" px.";
+for(const id of ids){sctx.clearRect(0,0,sw,sh);sctx.drawImage(images.get(id),0,0,sw,sh);const data=sctx.getImageData(0,0,sw,sh).data,bits=new Uint8Array(sw*sh);for(let p=0,q=3;p<bits.length;p++,q+=4)bits[p]=data[q]>0?1:0;masks.set(id,bits)}
+const counts=new Map();let overlapPixels=0;
+for(let p=0;p<sw*sh;p++){const active=[];for(const id of ids)if(masks.get(id)[p])active.push(id);if(active.length>1){overlapPixels++;for(let a=0;a<active.length;a++)for(let b=a+1;b<active.length;b++){const key=active[a]+" + "+active[b];counts.set(key,(counts.get(key)||0)+1)}}}
+const pairs=[...counts.entries()].sort((a,b)=>b[1]-a[1]);status.textContent="Sampled "+(sw*sh).toLocaleString()+" source positions; "+overlapPixels.toLocaleString()+" contain multiple layers. Sampling stride: "+step+" px.";
 if(!pairs.length){const p=document.createElement("p");p.className="hint";p.textContent="No sampled alpha overlap found. This does not guarantee there are no gaps.";results.append(p);return}
 for(const [name,count] of pairs.slice(0,30)){const box=document.createElement("div");box.className="joint";const b=document.createElement("b");b.textContent=name;const note=document.createElement("div");note.className="parent";note.textContent=count.toLocaleString()+" overlapping sample positions";box.append(b,note);results.append(box)}
 }catch(err){status.textContent="Could not analyze layers: "+err.message}
