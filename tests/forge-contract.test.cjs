@@ -73,6 +73,9 @@ test('layer and pack exporters retain expected schemas and Shimeji package paths
   assert.match(pack, /conf\/behaviors\.xml/);
   assert.match(pack, /validateGeneratedXml/);
   assert.match(pack, /EXPORT-REPORT\.json/);
+  assert.match(pack, /verifyZip/);
+  assert.match(pack, /Math\.min\(30,/);
+  assert.match(pack, /zipIntegrityCheck/);
 });
 
 test('Angel workflow links every required build stage', () => {
