@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
@@ -76,6 +77,29 @@ test('layer and pack exporters retain expected schemas and Shimeji package paths
   assert.match(pack, /verifyZip/);
   assert.match(pack, /Math\.min\(30,/);
   assert.match(pack, /zipIntegrityCheck/);
+});
+
+test('ZIP writer verifies stored entries and rejects corrupted payloads', async () => {
+  const html = read('shimeji-pack-exporter.html');
+  const script = html.match(/<script[^>]*>([\s\S]*?)<\/script>/i)?.[1];
+  assert.ok(script, 'pack exporter inline script should exist');
+  const start = script.indexOf('function crc32(bytes)');
+  const end = script.indexOf('function canvasBlob(c)');
+  assert.ok(start >= 0 && end > start, 'ZIP helper functions should exist');
+  const context = vm.createContext({ Blob, TextEncoder, TextDecoder, Uint8Array, DataView });
+  vm.runInContext(script.slice(start, end) + '\nglobalThis.__zip = { zip, verifyZip };', context);
+  const entries = [
+    { name: 'conf/actions.xml', data: new TextEncoder().encode('<Mascot/>') },
+    { name: 'img/Angel/idle-001.png', data: new Uint8Array([137,80,78,71,13,10,26,10,1,2,3,4]) },
+    { name: 'EXPORT-REPORT.json', data: new TextEncoder().encode('{"ok":true}') }
+  ];
+  const archive = context.__zip.zip(entries);
+  const result = await context.__zip.verifyZip(archive, entries);
+  assert.equal(result.ok, true);
+  assert.equal(result.entries, entries.length);
+  const corrupted = new Uint8Array(await archive.arrayBuffer());
+  corrupted[30 + entries[0].name.length] ^= 1;
+  await assert.rejects(context.__zip.verifyZip(new Blob([corrupted]), entries));
 });
 
 test('Angel workflow links every required build stage', () => {
