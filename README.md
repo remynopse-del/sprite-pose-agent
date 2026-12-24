@@ -102,7 +102,7 @@ The non-negotiable rule is that the Shimeji must remain recognisably the same pe
 
 ## Forge contract tests
 
-Run `node --test tests/forge-contract.test.cjs` from the repository root to check inline JavaScript syntax, articulated mask IDs, rig joint mappings, Angel fallback-layer compatibility, exporter contract markers and workflow links. `.github/workflows/forge-check.yml` runs the same checks on pushes to the feature branch and pull requests to `main`. These are source-contract checks, not browser rendering, ZIP extraction, runtime-import or Android end-to-end tests.
+Run `node --test tests/forge-contract.test.cjs` from the repository root to check inline JavaScript syntax, articulated mask IDs, rig joint mappings, Angel fallback-layer compatibility, exporter contract markers and workflow links. `.github/workflows/forge-check.yml` runs the same checks on pushes to the feature branch and pull requests to `main`. The pack exporter also verifies ZIP directory records, file names, CRC32 values and payload bytes before offering the download. These are source-contract and archive-integrity checks, not browser rendering, real ZIP-reader extraction, runtime-import or Android end-to-end tests.
 
 ## Next milestone
 
