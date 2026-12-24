@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171923">
+<title>Shimeji Character Forge — Rig Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#11131a;--panel:#1b1f2b;--line:#343a4b;--text:#f4f5f8;--muted:#aab1c2;--accent:#8b9cff;--good:#70d6a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+header{padding:16px;border-bottom:1px solid var(--line);background:#171923;position:sticky;top:0;z-index:3}
+h1{font-size:19px;margin:0 0 4px}.sub,.hint,small{color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}
+h2{font-size:16px;margin:0 0 10px}
+button,.filebtn{border:1px solid #6874a8;background:#303958;color:white;border-radius:9px;padding:10px 12px;font:inherit;font-weight:650;cursor:pointer}
+button.secondary{background:#252a38;border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.workspace{height:min(65vh,620px);min-height:300px;background:#0c0e14;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
+svg{width:100%;height:100%;display:block;touch-action:none}
+#rigImage{pointer-events:none}
+.bone{stroke:#f3cb75;stroke-width:5;stroke-linecap:round;opacity:.9;pointer-events:none}
+.joint{fill:#8b9cff;stroke:#fff;stroke-width:2;cursor:grab}
+.joint:active{cursor:grabbing}
+.joint-label{font:14px system-ui;fill:#fff;paint-order:stroke;stroke:#11131a;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.status{min-height:20px;color:var(--good);font-size:13px;margin-top:8px}
+.callout{border-left:3px solid var(--good);padding:10px 12px;background:#17251f;border-radius:6px;font-size:13px}
+select{width:100%;padding:10px;background:#11141d;color:white;border:1px solid var(--line);border-radius:8px}
+@media(min-width:760px){main{padding:20px}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>Shimeji Character Forge</h1><div class="sub">Milestone 2 · Manual master-art rig authoring · Local-only prototype</div></header>
+<main>
+<div class="callout"><strong>Identity protection:</strong> this editor moves joint markers and draws a rig overlay; it never paints over, cuts up, or changes your approved master image. This is a manual rig-layout tool, not automatic body-part segmentation or a finished animation renderer.</div>
+<section class="card">
+<h2>1. Load the approved Shimeji master</h2>
+<p class="hint">Use the approved transparent PNG if possible. A front-facing full-body master gives the best starting point. The image stays in this browser tab.</p>
+<div class="toolbar"><label class="filebtn" for="art">Choose master image</label><input id="art" type="file" accept="image/png,image/jpeg,image/webp"><button id="zoomOut" class="secondary">− Zoom</button><button id="zoomIn" class="secondary">+ Zoom</button><button id="fit" class="secondary">Fit image</button></div>
+<div class="workspace">
+<svg id="view" viewBox="0 0 800 800" role="img" aria-label="Master character with editable rig joints">
+<rect id="backdrop" x="0" y="0" width="800" height="800" fill="#0c0e14"/>
+<image id="rigImage" x="0" y="0" width="800" height="800" preserveAspectRatio="xMidYMid meet"/>
+<g id="bones"></g><g id="joints"></g>
+</svg>
+</div>
+<div id="status" class="status" role="status">Load a master image to begin.</div>
+</section>
+<div class="grid">
+<section class="card">
+<h2>2. Rig template</h2>
+<p class="hint">Start with a simple humanoid skeleton, then drag every joint onto the correct anatomical pivot. Joint positions are stored as normalised image coordinates, so they remain stable when the preview is resized.</p>
+<label for="template" class="hint">Skeleton layout</label>
+<select id="template"><option value="humanoid">Humanoid · 15 joints</option></select>
+<div class="toolbar"><button id="reset" class="secondary">Reset joint layout</button><button id="center" class="secondary">Re-centre view</button></div>
+<p class="hint">Important: joints are pivot guides only. A later rig-painting stage must define part masks, cut lines, overlap order and face protection before real limb deformation is enabled.</p>
+</section>
+<section class="card">
+<h2>3. Selected joint</h2>
+<div id="selected" class="hint">Tap a joint marker to select it. Drag to reposition.</div>
+<p class="hint">Suggested pivots: neck, shoulders, elbows, wrists, hips, knees and ankles. Keep face landmarks separate from deformation joints; the face should remain a protected approved-art layer.</p>
+</section>
+</div>
+<section class="card wide">
+<h2>4. Export rig layout</h2>
+<p class="hint">Export creates a JSON rig manifest referencing the master image by filename. Keep the master image alongside this JSON. No image bytes are uploaded or embedded.</p>
+<div class="toolbar"><button id="export">Export rig JSON</button><label class="filebtn" for="import">Load rig JSON</label><input id="import" type="file" accept="application/json"></div>
+<div class="hint">Next engineering stages: editable part masks, face-protection layer, bone weights/mesh deformation, deterministic original-art renderer, animation timeline and Shimeji ZIP exporter.</div>
+<div id="exportStatus" class="status"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const initial=[
+ ["root","Root",.5,.82],["pelvis","Pelvis",.5,.58],["chest","Chest",.5,.39],["neck","Neck",.5,.25],["head","Head centre",.5,.14],
+ ["shoulderL","Left shoulder",.39,.34],["elbowL","Left elbow",.31,.49],["wristL","Left wrist",.25,.62],
+ ["shoulderR","Right shoulder",.61,.34],["elbowR","Right elbow",.69,.49],["wristR","Right wrist",.75,.62],
+ ["hipL","Left hip",.44,.59],["kneeL","Left knee",.42,.76],["ankleL","Left ankle",.4,.94],
+ ["hipR","Right hip",.56,.59],["kneeR","Right knee",.58,.76],["ankleR","Right ankle",.6,.94]
+];
+const connections=[["root","pelvis"],["pelvis","chest"],["chest","neck"],["neck","head"],["chest","shoulderL"],["shoulderL","elbowL"],["elbowL","wristL"],["chest","shoulderR"],["shoulderR","elbowR"],["elbowR","wristR"],["pelvis","hipL"],["hipL","kneeL"],["kneeL","ankleL"],["pelvis","hipR"],["hipR","kneeR"],["kneeR","ankleR"]];
+let joints=initial.map(([id,label,x,y])=>({id,label,x,y})), selected=null, imageUrl=null, imageName=null, imageW=800,imageH=800, viewScale=1, drag=null;
+const svg=$("view"),img=$("rigImage"),bones=$("bones"),markers=$("joints");
+function coords(j){return{x:j.x*imageW,y:j.y*imageH}}
+function render(){
+ bones.replaceChildren();markers.replaceChildren();
+ for(const [a,b] of connections){const A=joints.find(j=>j.id===a),B=joints.find(j=>j.id===b);if(!A||!B)continue;const p=coords(A),q=coords(B),line=document.createElementNS(NS,"line");line.setAttribute("x1",p.x);line.setAttribute("y1",p.y);line.setAttribute("x2",q.x);line.setAttribute("y2",q.y);line.setAttribute("class","bone");bones.append(line)}
+ for(const j of joints){const p=coords(j),g=document.createElementNS(NS,"g"),c=document.createElementNS(NS,"circle"),t=document.createElementNS(NS,"text");c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r",selected===j.id?12:9);c.setAttribute("class","joint");c.setAttribute("fill",selected===j.id?"#70d6a0":"#8b9cff");t.setAttribute("x",p.x+12);t.setAttribute("y",p.y-10);t.setAttribute("class","joint-label");t.textContent=j.label;g.append(c,t);g.addEventListener("pointerdown",e=>startDrag(e,j.id));markers.append(g)}
+ const active=joints.find(j=>j.id===selected);$("selected").textContent=active?active.label+" · x "+active.x.toFixed(3)+" · y "+active.y.toFixed(3):"Tap a joint marker to select it. Drag to reposition.";
+}
+function setView(){svg.setAttribute("viewBox","0 0 "+(imageW/viewScale)+" "+(imageH/viewScale));}
+function fit(){viewScale=1;setView()}
+function startDrag(e,id){e.preventDefault();selected=id;drag=id;svg.setPointerCapture(e.pointerId);render()}
+svg.addEventListener("pointermove",e=>{if(!drag)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());const j=joints.find(x=>x.id===drag);j.x=Math.max(0,Math.min(1,q.x/imageW));j.y=Math.max(0,Math.min(1,q.y/imageH));render()});
+svg.addEventListener("pointerup",()=>drag=null);svg.addEventListener("pointercancel",()=>drag=null);
+$("art").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(f);imageName=f.name;const probe=new Image();probe.onload=()=>{imageW=probe.naturalWidth;imageH=probe.naturalHeight;img.setAttribute("href",imageUrl);img.setAttribute("width",imageW);img.setAttribute("height",imageH);$("backdrop").setAttribute("width",imageW);$("backdrop").setAttribute("height",imageH);fit();$("status").textContent="Loaded "+imageName+" ("+imageW+" × "+imageH+"). Drag the pivots to fit the character.";render()};probe.src=imageUrl;e.target.value=""});
+$("zoomIn").onclick=()=>{viewScale=Math.min(4,viewScale*1.25);setView()};
+$("zoomOut").onclick=()=>{viewScale=Math.max(.35,viewScale/1.25);setView()};
+$("fit").onclick=fit;$("center").onclick=fit;
+$("reset").onclick=()=>{joints=initial.map(([id,label,x,y])=>({id,label,x,y}));selected=null;render()};
+function manifest(){return{schema:"shimeji-forge-rig/1",createdAt:new Date().toISOString(),master:{filename:imageName,width:imageW,height:imageH,coordinateSpace:"normalised-0-to-1"},identityRule:"Rig rendering must reuse the approved master artwork. Do not redraw or alter protected face pixels during ordinary animation.",faceProtection:{status:"required-next-stage",note:"Face region and masks are not authored by this pivot-only prototype."},joints:joints.map(j=>({...j})),bones:connections.map(([from,to])=>({from,to})),limitations:["Joint pivots only; no part masks or weights.","No deformation or animation renderer.","Master image is referenced by filename and is not embedded."]}}
+$("export").onclick=()=>{if(!imageName){$("exportStatus").textContent="Load a master image before exporting.";return}const blob=new Blob([JSON.stringify(manifest(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="shimeji-rig.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);$("exportStatus").textContent="Rig manifest exported. Keep "+imageName+" beside the JSON file."};
+$("import").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.schema!=="shimeji-forge-rig/1"||!Array.isArray(data.joints))throw Error("Unsupported rig file");joints=data.joints.map(j=>({id:String(j.id),label:String(j.label),x:Number(j.x),y:Number(j.y)}));selected=null;render();$("exportStatus").textContent="Rig layout loaded. Load its matching master image to check the pivots."}catch(err){$("exportStatus").textContent="Could not load rig: "+err.message}};reader.readAsText(f);e.target.value=""});
+render();
+</script>
+</body>
+</html>
