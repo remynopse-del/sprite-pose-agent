@@ -96,9 +96,9 @@ references/                 Research notes only; no copyrighted assets
 
 ## Shimeji Character Forge (new foundation)
 
-This branch adds an identity-first Shimeji workflow foundation. Open [shimeji-forge.html](shimeji-forge.html) for a local-only reference workspace, and read [the integration architecture](docs/SHIMEJI_CHARACTER_FORGE_ARCHITECTURE.md).
+This branch adds an identity-first Shimeji workflow foundation. Open [shimeji-forge.html](shimeji-forge.html) for the reference/identity workspace, then [rig-editor.html](rig-editor.html) to load an approved master image and author a draggable skeleton pivot layout. Read [the integration architecture](docs/SHIMEJI_CHARACTER_FORGE_ARCHITECTURE.md).
 
-The non-negotiable rule is that the Shimeji must remain recognisably the same person or character as the source, especially in the face and body proportions. This first workspace records reference images, identity notes, a proportion guide and explicit master approval. It does not yet generate animations or export a Shimeji ZIP; those are later milestones.
+The non-negotiable rule is that the Shimeji must remain recognisably the same person or character as the source, especially in the face and body proportions. The reference workspace records identity notes and master approval. The rig editor adds a manual 17-joint humanoid pivot layout and JSON manifest export. It does not yet segment body parts, deform the artwork, generate animation frames, or export a Shimeji ZIP. These are explicit later milestones.
 
 ## Next milestone
 
