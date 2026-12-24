@@ -14,10 +14,10 @@ const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContex
 const specs=[
 {id:"face",label:"Head, face and hair",file:"angel-head-face-hair.png",order:50,protected:true,description:"Combined head cutout; locked to the head joint."},
 {id:"torso",label:"T-shirt torso",file:"angel-torso.png",order:30,protected:false,description:"Torso and shirt."},
-{id:"armL",label:"Left arm and hand",file:"angel-left-arm.png",order:40,protected:false,description:"Broad rigid arm region."},
-{id:"armR",label:"Right arm and hand",file:"angel-right-arm.png",order:41,protected:false,description:"Broad rigid arm region."},
-{id:"legL",label:"Left leg and shoe",file:"angel-left-leg.png",order:10,protected:false,description:"Broad rigid leg region."},
-{id:"legR",label:"Right leg and shoe",file:"angel-right-leg.png",order:11,protected:false,description:"Broad rigid leg region."}
+{id:"armUpperL",label:"Left arm and hand (rigid whole-arm fallback)",file:"angel-left-arm.png",order:40,protected:false,description:"Broad rigid region attached to the shoulder; no elbow bend."},
+{id:"armUpperR",label:"Right arm and hand (rigid whole-arm fallback)",file:"angel-right-arm.png",order:41,protected:false,description:"Broad rigid region attached to the shoulder; no elbow bend."},
+{id:"legUpperL",label:"Left leg and shoe (rigid whole-leg fallback)",file:"angel-left-leg.png",order:10,protected:false,description:"Broad rigid region attached to the hip; no knee bend."},
+{id:"legUpperR",label:"Right leg and shoe (rigid whole-leg fallback)",file:"angel-right-leg.png",order:11,protected:false,description:"Broad rigid region attached to the hip; no knee bend."}
 ];
 const loaded=new Map();let master=null,masterUrl=null,canvasSize=null;
 function makePartUI(){const root=$("parts");for(const s of specs){const box=document.createElement("div");box.className="part";const b=document.createElement("b");b.textContent=s.label;const small=document.createElement("small");small.textContent=s.description;const row=document.createElement("div");row.className="row";const label=document.createElement("label");label.className="filebtn";label.textContent="Choose PNG";const input=document.createElement("input");input.type="file";input.accept="image/png";input.onchange=()=>loadPart(s,input.files[0]);label.append(input);const state=document.createElement("span");state.id="state-"+s.id;state.className="pill";state.textContent="Missing";row.append(label,state);box.append(b,small,row);root.append(box)}}
